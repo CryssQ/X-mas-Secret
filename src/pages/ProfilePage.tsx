@@ -11,6 +11,7 @@ import { ASSETS } from "../config/assets";
 import type { User, Achievement, SelectedBadge, ReferralMilestone, ProfilePatch } from "../types";
 import XSwitch from "../components/ui/XSwitch";
 import "./ProfilePage.css";
+import XPassport from "../components/passport/XPassport";
 
 type ProfilePageProps = {
   user: User;
@@ -195,6 +196,8 @@ export default function ProfilePage({
           />
         </div>
       </section>
+
+      <XPassport user={user} />
 
       {/* Progress */}
 

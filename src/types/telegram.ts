@@ -16,6 +16,8 @@ export type TelegramWebApp = {
       photo_url?: string;
     };
   };
+  isVersionAtLeast?: (version: string) => boolean;
+  shareToStory?: (mediaUrl: string, params?: { text?: string; widget_link?: { url: string; name?: string } }) => void;
   ready: () => void;
   expand: () => void;
   safeAreaInset?: SafeAreaInset;
