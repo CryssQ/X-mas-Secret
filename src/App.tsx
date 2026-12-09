@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { Button, Tabbar } from "@telegram-apps/telegram-ui";
+import { Button } from "@telegram-apps/telegram-ui";
 
 type Tab = "home" | "profile" | "achievements" | "ranking";
 
@@ -510,39 +510,41 @@ if (!response.ok || !data.success) {
         )}
       </div>
 
-<Tabbar className="xmas-tabbar">
-  <Tabbar.Item
-    text="Home"
-    selected={tab === "home"}
+<nav className="bottom-nav" aria-label="Main navigation">
+  <button
+    className={`nav-item ${tab === "home" ? "active" : ""}`}
     onClick={() => setTab("home")}
   >
-    ⌂
-  </Tabbar.Item>
+    <span className="nav-icon">⌂</span>
+    <small>Home</small>
+  </button>
 
-  <Tabbar.Item
-    text="Profile"
-    selected={tab === "profile"}
+  <button
+    className={`nav-item ${tab === "profile" ? "active" : ""}`}
     onClick={() => setTab("profile")}
   >
-    ♙
-  </Tabbar.Item>
+    <span className="nav-avatar">
+      {user.photoUrl ? <img src={user.photoUrl} alt="" /> : "♙"}
+    </span>
+    <small>Profile</small>
+  </button>
 
-  <Tabbar.Item
-    text="Badges"
-    selected={tab === "achievements"}
+  <button
+    className={`nav-item ${tab === "achievements" ? "active" : ""}`}
     onClick={() => setTab("achievements")}
   >
-    ✧
-  </Tabbar.Item>
+    <span className="nav-icon">✧</span>
+    <small>Badges</small>
+  </button>
 
-  <Tabbar.Item
-    text="Ranking"
-    selected={tab === "ranking"}
+  <button
+    className={`nav-item ${tab === "ranking" ? "active" : ""}`}
     onClick={() => setTab("ranking")}
   >
-    ♛
-  </Tabbar.Item>
-</Tabbar>
+    <span className="nav-icon">♛</span>
+    <small>Ranking</small>
+  </button>
+</nav>
     </main>
   );
 }
