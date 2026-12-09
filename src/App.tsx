@@ -1,8 +1,12 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@telegram-apps/telegram-ui";
+import ProfilePage from "./pages/ProfilePage";
+import XNavigation, {
+  type NavigationTab,
+} from "./components/navigation/XNavigation";
 
-type Tab = "home" | "profile" | "achievements" | "ranking";
+type Tab = NavigationTab;
 
 type UserBadge = {
   code: string;
@@ -115,6 +119,7 @@ function App() {
     };
 
     update();
+
     const interval = window.setInterval(update, 1000);
 
     return () => window.clearInterval(interval);
@@ -145,21 +150,21 @@ function App() {
 
         const responseText = await response.text();
 
-let data;
+        let data;
 
-try {
-  data = JSON.parse(responseText);
-} catch {
-  throw new Error(
-    `Server returned an invalid response (HTTP ${response.status}). Check Vercel Logs.`
-  );
-}
+        try {
+          data = JSON.parse(responseText);
+        } catch {
+          throw new Error(
+            `Server returned an invalid response (HTTP ${response.status}). Check Vercel Logs.`
+          );
+        }
 
-if (!response.ok || !data.success) {
-  throw new Error(
-    data.error || "Telegram authentication failed."
-  );
-}
+        if (!response.ok || !data.success) {
+          throw new Error(
+            data.error || "Telegram authentication failed."
+          );
+        }
 
         if (!cancelled) {
           setUser(data.user);
@@ -202,7 +207,10 @@ if (!response.ok || !data.success) {
     return (
       <main className="app">
         <div className="content">
-          <div className="panel" style={{ textAlign: "center", padding: 32 }}>
+          <div
+            className="panel"
+            style={{ textAlign: "center", padding: 32 }}
+          >
             <div className="eyebrow">XMAS SECRET</div>
             <h2>Opening your secret...</h2>
             <p>Connecting to your Telegram profile.</p>
@@ -216,19 +224,23 @@ if (!response.ok || !data.success) {
     return (
       <main className="app">
         <div className="content">
-          <div className="panel" style={{ textAlign: "center", padding: 32 }}>
+          <div
+            className="panel"
+            style={{ textAlign: "center", padding: 32 }}
+          >
             <div className="eyebrow">XMAS SECRET</div>
             <h2>Unable to open your profile</h2>
             <p>{error || "User profile not available."}</p>
-<Button
-  className="primary-button"
-  size="l"
-  mode="filled"
-  stretched
-  onClick={() => window.location.reload()}
->
-  Try again
-</Button>
+
+            <Button
+              className="primary-button"
+              size="l"
+              mode="filled"
+              stretched
+              onClick={() => window.location.reload()}
+            >
+              Try again
+            </Button>
           </div>
         </div>
       </main>
@@ -240,7 +252,9 @@ if (!response.ok || !data.success) {
     user.username ||
     "Christmas Player";
 
-  const unlockedCodes = new Set(user.badges.map((badge) => badge.code));
+  const unlockedCodes = new Set(
+    user.badges.map((badge) => badge.code)
+  );
 
   const badges = badgeCatalog.map((badge) => ({
     ...badge,
@@ -248,8 +262,11 @@ if (!response.ok || !data.success) {
   }));
 
   const selectedBadge =
-    badges.find((badge) => badge.code === user.selectedBadge && unlockedCodes.has(badge.code)) ||
-    badges.find((badge) => badge.unlocked);
+    badges.find(
+      (badge) =>
+        badge.code === user.selectedBadge &&
+        unlockedCodes.has(badge.code)
+    ) || badges.find((badge) => badge.unlocked);
 
   const nextMilestone =
     user.referrals < 1
@@ -263,7 +280,10 @@ if (!response.ok || !data.success) {
             : null;
 
   const progress = nextMilestone
-    ? Math.min(100, (user.referrals / nextMilestone.target) * 100)
+    ? Math.min(
+        100,
+        (user.referrals / nextMilestone.target) * 100
+      )
     : 100;
 
   return (
@@ -273,6 +293,7 @@ if (!response.ok || !data.success) {
           <span className="brand-icon">✳</span>
           <span>XMAS SECRET</span>
         </div>
+
         <div className="season-label">2026 EDITION</div>
       </header>
 
@@ -281,19 +302,24 @@ if (!response.ok || !data.success) {
           <section className="page">
             <div className="hero">
               <div className="hero-glow" />
+
               <span className="eyebrow">A CHRISTMAS MYSTERY</span>
+
               <h1>
                 Something
                 <br />
                 <span>is coming.</span>
               </h1>
+
               <p className="hero-description">
                 A new Christmas experience is about to begin.
                 Become part of the story.
               </p>
 
               <div className="countdown">
-                <span className="countdown-label">PRE-SEASON BEGINS IN</span>
+                <span className="countdown-label">
+                  PRE-SEASON BEGINS IN
+                </span>
                 <strong>{timeLeft}</strong>
               </div>
 
@@ -308,182 +334,64 @@ if (!response.ok || !data.success) {
                 <span className="eyebrow">YOUR JOURNEY</span>
                 <h2>Welcome, {user.firstName || "traveller"}</h2>
               </div>
+
               <span className="small-id">{user.secretId}</span>
             </div>
 
             <div className="stats-grid">
-              <StatCard label="XMAS SCORE" value={user.score.toString()} icon="✧" />
-              <StatCard label="REFERRALS" value={user.referrals.toString()} icon="↗" />
-              <StatCard label="BADGES" value={user.badges.length.toString()} icon="♛" />
+              <StatCard
+                label="XMAS SCORE"
+                value={user.score.toString()}
+                icon="✧"
+              />
+
+              <StatCard
+                label="REFERRALS"
+                value={user.referrals.toString()}
+                icon="↗"
+              />
+
+              <StatCard
+                label="BADGES"
+                value={badges.filter((badge) => badge.unlocked).length.toString()}
+                icon="♛"
+              />
             </div>
 
             <div className="panel announcement">
               <div className="announcement-icon">✉</div>
+
               <div>
                 <span className="eyebrow">LATEST NEWS</span>
                 <h3>The invitation has arrived</h3>
-                <p>Prepare yourself. The first chapter is almost here.</p>
+                <p>
+                  Prepare yourself. The first chapter is almost here.
+                </p>
               </div>
             </div>
           </section>
         )}
 
         {tab === "profile" && (
-          <section className="page">
-            <PageHeading eyebrow="YOUR IDENTITY" title="Profile" />
-
-            <div className="panel profile-card">
-              <div className="profile-top">
-                {user.photoUrl ? (
-                  <img
-                    className="avatar"
-                    src={user.photoUrl}
-                    alt="Telegram profile"
-                  />
-                ) : (
-                  <div className="avatar">🎄</div>
-                )}
-
-                <div className="profile-info">
-                  <div className="name-line">
-                    <h2>{displayName}</h2>
-                    {selectedBadge && (
-                      <span className="name-badge">{selectedBadge.icon}</span>
-                    )}
-                  </div>
-                  <span className="username">
-                    {user.username ? `@${user.username}` : "Telegram user"}
-                  </span>
-                  <span className="season-pill">PRE-SEASON 2026</span>
-                </div>
-              </div>
-
-              <div className="profile-id">
-                <span>SECRET ID</span>
-                <strong>{user.secretId}</strong>
-              </div>
-
-              <div className="profile-score">
-                <span className="eyebrow">YOUR XMAS SCORE</span>
-                <strong>{user.score}</strong>
-                <span className="score-caption">Your seasonal reputation</span>
-              </div>
-
-              <div className="profile-stats">
-                <StatCard label="REFERRALS" value={user.referrals.toString()} />
-                <StatCard label="BADGES" value={user.badges.length.toString()} />
-                <StatCard label="GLOBAL RANK" value="—" />
-              </div>
-            </div>
-
-            <div className="section-heading">
-              <div>
-                <span className="eyebrow">YOUR PROGRESS</span>
-                <h2>Next achievement</h2>
-              </div>
-              <span className="muted">
-                {nextMilestone
-                  ? `${user.referrals} / ${nextMilestone.target}`
-                  : "Completed"}
-              </span>
-            </div>
-
-            <div className="panel progress-panel">
-              <div className="progress-title">
-                <span>
-                  {nextMilestone
-                    ? `🏆 ${nextMilestone.title}`
-                    : "🏆 All referral milestones completed"}
-                </span>
-                <span>{Math.floor(progress)}%</span>
-              </div>
-              <div className="progress-track">
-                <div
-                  className="progress-fill"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-              <p>
-                {nextMilestone
-                  ? `Invite ${nextMilestone.target - user.referrals} more friends to unlock this badge.`
-                  : "You have reached the highest referral milestone."}
-              </p>
-            </div>
-
-            <div className="section-heading">
-              <div>
-                <span className="eyebrow">INVITE YOUR FRIENDS</span>
-                <h2>Your invitation</h2>
-              </div>
-            </div>
-
-            <div className="panel referral-panel">
-              <p>Every invitation brings you closer to your next achievement.</p>
-              <div className="referral-link">{referralLink}</div>
-<Button
-  className="primary-button"
-  size="l"
-  mode="filled"
-  stretched
-  onClick={copyReferral}
->
-  Copy invitation link ↗
-</Button>
-            </div>
-
-            <div className="panel privacy-panel">
-              <div>
-                <h3>Profile visibility</h3>
-                <p>
-                  {user.isPublic
-                    ? "Your profile is public."
-                    : "Your profile is hidden from the ranking."}
-                </p>
-              </div>
-              <span className="coming-soon">SETTINGS SOON</span>
-            </div>
-          </section>
-        )}
-
-        {tab === "achievements" && (
-          <section className="page">
-            <PageHeading eyebrow="YOUR COLLECTION" title="Achievements" />
-            <p className="page-description">
-              Every achievement tells a part of your Christmas story.
-            </p>
-
-            <div className="achievement-summary">
-              <strong>
-                {user.badges.length} <span>/ {badges.length}</span>
-              </strong>
-              <span>ACHIEVEMENTS UNLOCKED</span>
-            </div>
-
-            <div className="badge-list">
-              {badges.map((badge) => (
-                <div
-                  className={`panel badge-card ${!badge.unlocked ? "locked" : ""}`}
-                  key={badge.code}
-                >
-                  <div className="badge-icon">
-                    {badge.unlocked ? badge.icon : "🔒"}
-                  </div>
-                  <div className="badge-info">
-                    <h3>{badge.name}</h3>
-                    <p>{badge.description}</p>
-                  </div>
-                  <span className="badge-status">
-                    {badge.unlocked ? "UNLOCKED" : "LOCKED"}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </section>
+          <ProfilePage
+            user={user}
+            displayName={displayName}
+            selectedBadge={selectedBadge}
+            nextMilestone={nextMilestone}
+            progress={progress}
+            referralLink={referralLink}
+            achievements={badges}
+            onCopyReferral={copyReferral}
+          />
         )}
 
         {tab === "ranking" && (
           <section className="page">
-            <PageHeading eyebrow="THE COMMUNITY" title="Global ranking" />
+            <PageHeading
+              eyebrow="THE COMMUNITY"
+              title="Global ranking"
+            />
+
             <p className="page-description">
               The players shaping the Xmas Secret universe.
             </p>
@@ -493,13 +401,17 @@ if (!response.ok || !data.success) {
                 <span className="eyebrow">YOUR XMAS SCORE</span>
                 <strong>{user.score}</strong>
               </div>
+
               <div className="rank-score">
                 <strong>—</strong>
                 <span>GLOBAL RANK</span>
               </div>
             </div>
 
-            <div className="panel" style={{ padding: 24, textAlign: "center" }}>
+            <div
+              className="panel"
+              style={{ padding: 24, textAlign: "center" }}
+            >
               <h3>The leaderboard is coming</h3>
               <p>
                 Your profile is connected. Global rankings will appear here
@@ -510,41 +422,11 @@ if (!response.ok || !data.success) {
         )}
       </div>
 
-<nav className="bottom-nav" aria-label="Main navigation">
-  <button
-    className={`nav-item ${tab === "home" ? "active" : ""}`}
-    onClick={() => setTab("home")}
-  >
-    <span className="nav-icon">⌂</span>
-    <small>Home</small>
-  </button>
-
-  <button
-    className={`nav-item ${tab === "profile" ? "active" : ""}`}
-    onClick={() => setTab("profile")}
-  >
-    <span className="nav-avatar">
-      {user.photoUrl ? <img src={user.photoUrl} alt="" /> : "♙"}
-    </span>
-    <small>Profile</small>
-  </button>
-
-  <button
-    className={`nav-item ${tab === "achievements" ? "active" : ""}`}
-    onClick={() => setTab("achievements")}
-  >
-    <span className="nav-icon">✧</span>
-    <small>Badges</small>
-  </button>
-
-  <button
-    className={`nav-item ${tab === "ranking" ? "active" : ""}`}
-    onClick={() => setTab("ranking")}
-  >
-    <span className="nav-icon">♛</span>
-    <small>Ranking</small>
-  </button>
-</nav>
+      <XNavigation
+        activeTab={tab}
+        onTabChange={setTab}
+        photoUrl={user.photoUrl}
+      />
     </main>
   );
 }
