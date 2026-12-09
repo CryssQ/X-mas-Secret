@@ -3,7 +3,7 @@ import type { User } from '../../types';
 import XSheet from '../ui/XSheet';
 import './XPassport.css';
 
-export default function XPassport({user}: {user: User}) {
+export default function XPassport({user,globalRank}: {user: User; globalRank: number | null}) {
   const [open,setOpen]=useState(false);
   const [named,setNamed]=useState(false);
   const [busy,setBusy]=useState(false);
@@ -17,21 +17,50 @@ export default function XPassport({user}: {user: User}) {
   const generation=useRef(0);
   useEffect(()=>{generation.current++;setMediaUrl('');},[open,named,user]);
   const early=user.badges.some(b=>b.code==='early_bird');
+  const [citizen,setCitizen]=useState('');
+  const [photo,setPhoto]=useState<HTMLImageElement|null>(null);
+  const [includePhoto,setIncludePhoto]=useState(false);
+  const [includeUsername,setIncludeUsername]=useState(false);
   useEffect(()=>{
-    if(!open || !canvas.current) return;
-    const ctx=canvas.current.getContext('2d'); if(!ctx) return;
-    const g=ctx.createLinearGradient(0,0,720,1280);g.addColorStop(0,'#294337');g.addColorStop(1,'#0B100E');
-    ctx.fillStyle=g;ctx.fillRect(0,0,720,1280);
-    ctx.strokeStyle='#D4B87A';ctx.lineWidth=2;ctx.strokeRect(36,48,648,1184);ctx.globalAlpha=.35;ctx.strokeRect(48,60,624,1160);ctx.globalAlpha=1;
-    const text=(s:string,y:number,size:number,color='#F2EEE5',font='Arial')=>{ctx.textAlign='center';ctx.fillStyle=color;ctx.font=`${size}px ${font}`;ctx.fillText(s,360,y,580);};
-    text('X M A S   S E C R E T',130,24,'#D4B87A');text('Secret Passport',220,64,'#EAD7A9','Georgia');
-    ctx.beginPath();ctx.moveTo(360,290);ctx.lineTo(430,360);ctx.lineTo(360,430);ctx.lineTo(290,360);ctx.closePath();ctx.stroke();
-    ctx.fillStyle='#D4B87A';ctx.beginPath();ctx.arc(360,350,12,0,Math.PI*2);ctx.fill();ctx.fillRect(355,350,10,35);
-    text(named?(user.firstName||'Winter Member'):'Winter Member',535,46);text(early?'FIRST GENERATION':'MEMBER',590,24,'#D4B87A');
-    text('XMAS SCORE',710,22,'#B1B9B3');text(String(user.score),775,64);text(`${user.badges.length} ACHIEVEMENTS`,860,26,'#D4B87A');
-    const year=new Date(user.createdAt).getUTCFullYear();text(`MEMBER SINCE ${Number.isFinite(year)?year:'2026'}`,945,25);
-    text(early?'PRE-SEASON 2026':'2026 EDITION',1060,28,'#D4B87A');text('Every Christmas has a secret.',1150,28,'#B1B9B3','Georgia');
-  },[open,named,user,early]);
+    if(!open)return;
+    const controller=new AbortController();
+    fetch('/api/passport?meta=1',{headers:{Authorization:`tma ${telegram?.initData ?? ''}`},signal:controller.signal})
+      .then(async r=>{if(!r.ok)throw new Error('Could not load citizen number');return r.json();})
+      .then(d=>{if(!controller.signal.aborted)setCitizen(String(d.citizenNumber));})
+      .catch(()=>{if(!controller.signal.aborted)setCitizen('');});
+    return ()=>controller.abort();
+  },[open,telegram?.initData]);
+  useEffect(()=>{
+    setPhoto(null);
+    if(!open||!includePhoto||!user.photoUrl)return;
+    const img=new Image();img.crossOrigin='anonymous';
+    let active=true;img.onload=()=>{if(active)setPhoto(img);};img.src=user.photoUrl;
+    return ()=>{active=false;};
+  },[open,includePhoto,user.photoUrl]);
+  useEffect(()=>{generation.current++;setMediaUrl('');},[citizen,photo,includePhoto,includeUsername,globalRank]);
+  useEffect(()=>{
+    if(!open||!canvas.current)return;
+    const c=canvas.current.getContext('2d');if(!c)return;
+    const g=c.createLinearGradient(0,0,1580,1000);g.addColorStop(0,'#315b46');g.addColorStop(.48,'#192820');g.addColorStop(1,'#0b100e');
+    c.fillStyle=g;c.fillRect(0,0,1580,1000);
+    c.strokeStyle='#d4b87a';c.lineWidth=3;c.strokeRect(24,24,1532,952);
+    c.globalAlpha=.12;for(let i=0;i<24;i++){c.beginPath();c.ellipse(1430,490,100+i*22,200+i*18,-.5,0,Math.PI*2);c.stroke();}c.globalAlpha=1;
+    const text=(v:string,x:number,y:number,size:number,color='#f2eee5',weight='400',max=900)=>{c.font=`${weight} ${size}px Arial`;c.fillStyle=color;c.textAlign='left';c.fillText(v,x,y,max);};
+    const field=(label:string,value:string,x:number,y:number)=>{text(label,x,y,28,'#b1c2b5','600',460);text(value,x,y+57,45,'#f2eee5','700',460);};
+    text('XMAS CITIZEN',76,120,70,'#ead7a9','700');text('ISSUED BY XMAS SECRET  /  2026 EDITION',80,170,28,'#b1c2b5','600');
+    c.save();c.beginPath();c.roundRect(76,240,390,470,32);c.clip();c.fillStyle='#30483a';c.fillRect(76,240,390,470);
+    if(includePhoto&&photo){const scale=Math.max(390/photo.width,470/photo.height);c.drawImage(photo,76+(390-photo.width*scale)/2,240+(470-photo.height*scale)/2,photo.width*scale,photo.height*scale);}else{c.strokeStyle='#d4b87a';c.lineWidth=5;c.beginPath();c.moveTo(271,340);c.lineTo(401,470);c.lineTo(271,600);c.lineTo(141,470);c.closePath();c.stroke();c.fillStyle='#d4b87a';c.beginPath();c.arc(271,450,24,0,Math.PI*2);c.fill();c.fillRect(261,450,20,75);}c.restore();
+    text(named?(user.firstName||'Winter Member'):'Winter Member',520,300,76,'#f2eee5','700',970);
+    text(includeUsername&&user.username?'@'+user.username:early?'FIRST GENERATION':'WINTER MEMBER',524,358,34,'#d4b87a','600',950);
+    const issued=new Date(user.createdAt);const date=Number.isFinite(issued.getTime())?issued.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'Europe/Kyiv'}):'—';
+    field('CITIZEN NO.',citizen?citizen.padStart(6,'0'):'—',524,435);field('MEMBER SINCE',date,1040,435);
+    field('XMAS SCORE',String(user.score),524,555);field('ACHIEVEMENTS',String(user.badges.length),1040,555);
+    field('REFERRALS',String(user.referrals),524,675);field(user.isPublic&&globalRank!==null?'GLOBAL RANK':'SEASON',user.isPublic&&globalRank!==null?`#${globalRank}`:'2026',1040,675);
+    text(early?'FIRST GENERATION':'2026 EDITION',76,770,30,'#d4b87a','700',390);
+    c.strokeStyle='#d4b87a';c.globalAlpha=.5;c.beginPath();c.moveTo(76,820);c.lineTo(1504,820);c.stroke();c.globalAlpha=1;
+    text(`XMAS / CITIZEN / 2026 / ${citizen?citizen.padStart(6,'0'):'MEMBER'}`,76,880,32,'#b1c2b5','600',1420);
+    text('Every Christmas has a secret.   •   @xmas_secret_bot',76,935,28,'#d4b87a','400',1420);
+  },[open,named,user,early,citizen,photo,includePhoto,includeUsername,globalRank]);
   async function prepare(next: 'save'|'story') {
     if(!canvas.current || inFlight.current)return;
     inFlight.current=true;
@@ -59,10 +88,10 @@ export default function XPassport({user}: {user: User}) {
         if(!supported||!telegram?.shareToStory)throw new Error('Stories are not supported by this Telegram client.');
         telegram.shareToStory(mediaUrl,{text:'Every Christmas has a secret. @xmas_secret_bot'});
       }else if(telegram?.downloadFile && (telegram.isVersionAtLeast?.('8.0') ?? true)){
-        telegram.downloadFile({url:mediaUrl,file_name:'xmas-passport.png'},accepted=>{if(!accepted)setError('Download was not accepted.');});
+        telegram.downloadFile({url:mediaUrl,file_name:'xmas-passport.png'},()=>{});
       }else if(telegram?.openLink){telegram.openLink(mediaUrl);}
       else{window.open(mediaUrl,'_blank','noopener,noreferrer');}
     }catch(e){setError(e instanceof Error?e.message:'Telegram could not open the image');}
   }
-  return <section className="xp-section"><h2 className="xp-section-title">Secret Passport</h2><button className="xs-passport-entry" type="button" onClick={()=>{setNamed(false);setError('');setMediaUrl('');setOpen(true);}}><span className="xs-passport-mark">◇</span><span><strong>Your winter identity</strong><small>View your seasonal passport</small></span><span aria-hidden="true">›</span></button><XSheet open={open} onClose={()=>{generation.current++;setOpen(false);}} title="Secret Passport"><div className="xs-passport-content"><canvas ref={canvas} width={720} height={1280} aria-label="Passport preview"/><label><input type="checkbox" checked={named} disabled={busy} onChange={e=>setNamed(e.target.checked)}/> Include my first name</label><p>Sharing creates a public image link for up to 24 hours. Your username, avatar and account ID are not included. Stories may remain visible according to Telegram settings.</p><button className="xp-primary-button" disabled={!supported||busy} onClick={()=>void prepare('story')}>{busy&&action==='story'?'Preparing…':'Share to Story'}</button><button className="xp-primary-button xs-passport-secondary" disabled={busy} onClick={()=>void prepare('save')}>{busy&&action==='save'?'Preparing…':'Save Passport'}</button>{!supported&&<p>Stories require a supported Telegram mobile client. You can save the image instead.</p>}{error&&<p role="alert">{error}</p>}</div></XSheet></section>;
+  return <section className="xp-section"><h2 className="xp-section-title">Secret Passport</h2><button className="xs-passport-entry" type="button" onClick={()=>{setNamed(false);setIncludePhoto(false);setIncludeUsername(false);setError('');setMediaUrl('');setOpen(true);}}><span className="xs-passport-mark">◇</span><span><strong>Your winter identity</strong><small>View your seasonal passport</small></span><span aria-hidden="true">›</span></button><XSheet open={open} onClose={()=>{generation.current++;setOpen(false);}} title="Secret Passport"><div className="xs-passport-content"><canvas ref={canvas} width={1580} height={1000} aria-label="Passport preview"/><label><input type="checkbox" checked={named} disabled={busy} onChange={e=>setNamed(e.target.checked)}/> Include my first name</label><label><input type="checkbox" checked={includeUsername} disabled={busy} onChange={e=>setIncludeUsername(e.target.checked)}/> Include my username</label><label><input type="checkbox" checked={includePhoto} disabled={busy||!user.photoUrl} onChange={e=>setIncludePhoto(e.target.checked)}/> Include my avatar</label>{includePhoto&&!photo&&<p>Avatar unavailable or loading; the brand symbol is used instead.</p>}<p>Sharing creates a public image link for up to 24 hours. Your Telegram account ID is not included. Selected profile details and citizen number appear on the image. Stories may remain visible according to Telegram settings.</p><button className="xp-primary-button" disabled={!supported||busy} onClick={()=>void prepare('story')}>{busy&&action==='story'?'Preparing…':'Share to Story'}</button><button className="xp-primary-button xs-passport-secondary" disabled={busy} onClick={()=>void prepare('save')}>{busy&&action==='save'?'Preparing…':'Save Passport'}</button>{!supported&&<p>Stories require a supported Telegram mobile client. You can save the image instead.</p>}{error&&<p role="alert">{error}</p>}</div></XSheet></section>;
 }

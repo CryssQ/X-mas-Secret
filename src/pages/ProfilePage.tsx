@@ -197,7 +197,7 @@ export default function ProfilePage({
         </div>
       </section>
 
-      <XPassport user={user} />
+      <XPassport user={user} globalRank={globalRank} />
 
       {/* Progress */}
 

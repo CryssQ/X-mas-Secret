@@ -9,6 +9,13 @@ export default async function handler(req: VercelRequest,res: VercelResponse){
   res.setHeader('Allow','GET, POST');
   try{
     if(req.method==='GET'){
+      if(req.query.meta==='1'){
+        const auth=req.headers.authorization;
+        const user=auth?.startsWith('tma ')?verifyTelegramInitData(auth.slice(4)):null;
+        if(!user)return res.status(401).json({error:'Reopen the Mini App.'});
+        const rows=await sql`SELECT citizen_number::text AS "citizenNumber" FROM users WHERE telegram_id=${user.id}`;
+        return rows.length?res.status(200).json(rows[0]):res.status(404).json({error:'Profile not found'});
+      }
       const token=req.query.token;
       if(typeof token!=='string'||! /^[a-f0-9]{48}$/.test(token))return res.status(404).end();
       const rows=await sql`SELECT png FROM passport_images WHERE token=${token} AND created_at > NOW()-INTERVAL '24 hours'`;
@@ -24,7 +31,7 @@ export default async function handler(req: VercelRequest,res: VercelResponse){
     if(png.length>4000000)return res.status(413).json({error:`PNG too large: ${png.length} Base64 characters (limit 4000000)`});
     if(png.length%4!==0||! /^[A-Za-z0-9+/]+={0,2}$/.test(png))return res.status(400).json({error:'Invalid PNG Base64 encoding'});
     const b=Buffer.from(png,'base64');
-    if(b.length<33||b.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||b.toString('ascii',12,16)!=='IHDR'||b.readUInt32BE(16)!==720||b.readUInt32BE(20)!==1280)return res.status(400).json({error:'Invalid PNG dimensions'});
+    if(b.length<33||b.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||b.toString('ascii',12,16)!=='IHDR'||!((b.readUInt32BE(16)===1580&&b.readUInt32BE(20)===1000)||(b.readUInt32BE(16)===720&&b.readUInt32BE(20)===1280)))return res.status(400).json({error:'Invalid PNG dimensions'});
     const token=randomBytes(24).toString('hex');
     await sql`DELETE FROM passport_images WHERE created_at <= NOW()-INTERVAL '24 hours'`;
     const rows=await sql`INSERT INTO passport_images(user_id,token,png) SELECT telegram_id,${token},${png} FROM users WHERE telegram_id=${user.id} ON CONFLICT(user_id) DO UPDATE SET token=EXCLUDED.token,png=EXCLUDED.png,created_at=NOW() WHERE passport_images.created_at < NOW()-INTERVAL '60 seconds' RETURNING token`;
