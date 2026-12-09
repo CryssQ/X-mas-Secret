@@ -14,18 +14,33 @@ export default async function handler(req: VercelRequest,res: VercelResponse){
         const user=auth?.startsWith('tma ')?verifyTelegramInitData(auth.slice(4)):null;
         if(!user)return res.status(401).json({error:'AVATAR_HTTP_401'});
         // Only use the photo URL from verified Telegram initData, never a client query.
+        let photoStatus = "NO_URL";
         if(user.photoUrl){
           try {
             const url=new URL(user.photoUrl);
             if(url.protocol==='https:' && url.hostname==='t.me' && !url.port && !url.username && !url.password && url.pathname.startsWith('/i/userpic/')){
-              const response=await fetch(url,{signal:AbortSignal.timeout(5000),redirect:'error'});
+              let target=url;
+              let response: Response | undefined;
+              for(let hop=0;hop<4;hop++){
+                response=await fetch(target,{signal:AbortSignal.timeout(4000),redirect:'manual'});
+                if(response.status<300||response.status>=400)break;
+                const location=response.headers.get('location');
+                if(!location)throw new Error('REDIRECT_MISSING');
+                const next=new URL(location,target);
+                const host=next.hostname;
+                if(next.protocol!=='https:'||next.port||next.username||next.password||!(host==='t.me'||/^cdn[0-9]*\.telesco\.pe$/.test(host)||/^cdn[0-9]*\.telegram\.org$/.test(host)))throw new Error('REDIRECT_HOST');
+                target=next;
+              }
+              if(!response)throw new Error('NO_RESPONSE');
+              photoStatus=`HTTP_${response.status}`;
               if(response.ok){
                 const bytes=Buffer.from(await response.arrayBuffer());
                 const mime=bytes.subarray(0,3).toString('hex')==='ffd8ff'?'image/jpeg':bytes.subarray(0,8).toString('hex')==='89504e470d0a1a0a'?'image/png':bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP'?'image/webp':response.headers.get('content-type')?.split(';')[0]==='image/svg+xml'?'image/svg+xml':null;
+                photoStatus=mime?'SIZE_OR_EMPTY':'FORMAT';
                 if(mime && bytes.length>0 && bytes.length<=2000000)return res.status(200).json({dataUrl:`data:${mime};base64,${bytes.toString('base64')}`});
               }
             }
-          }catch{ /* Fall back to Bot API. */ }
+          }catch(error){ photoStatus=error instanceof Error && ['REDIRECT_MISSING','REDIRECT_HOST','NO_RESPONSE'].includes(error.message)?error.message:'FETCH_FAILED'; }
         }
 
         const botToken=process.env.TELEGRAM_BOT_TOKEN;
@@ -35,7 +50,9 @@ export default async function handler(req: VercelRequest,res: VercelResponse){
           const photos=await fetch(`${base}/getUserProfilePhotos?user_id=${encodeURIComponent(user.id)}&limit=1`,{signal:AbortSignal.timeout(8000)}).then(r=>r.json());
           if(!photos.ok){
             const code=Number.isInteger(photos.error_code)?photos.error_code:0;
-            return res.status(502).json({error:`AVATAR_PHOTOS_API_${code}`});
+            const description=typeof photos.description==='string'?photos.description.toLowerCase():'';
+            const reason=description.includes('user not found')?'USER_NOT_FOUND':description.includes('user_id')?'USER_ID':description.includes('chat not found')?'CHAT_NOT_FOUND':'OTHER';
+            return res.status(502).json({error:`AVATAR_CDN_${photoStatus}_BOT_${code}_${reason}`});
           }
           const sizes=photos.result?.photos?.[0];
           if(!Array.isArray(sizes)||!sizes.length)return res.status(404).json({error:'AVATAR_NO_VISIBLE_PHOTO'});
