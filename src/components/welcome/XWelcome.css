@@ -30,7 +30,6 @@
 .x-welcome-kicker { margin-bottom:10px; }
 .x-welcome-tagline { margin-top:12px; }
 .x-welcome-actions { flex:none; margin-top:0; padding:0 24px; gap:8px; box-sizing:border-box; }
-.x-welcome-note { grid-row:auto; font-size:11px; line-height:1.35; margin:0 0 3px; color:#b1b9b3; }
 .x-welcome .x-welcome-actions .x-button { background:linear-gradient(180deg,#ead7a9,#d4b87a); color:#101510; border:1px solid #ead7a9; }
 .x-welcome-private { appearance:none; background:none; border:0; color:#e0e5df; font:inherit; font-size:15px; min-height:44px; padding:8px; text-decoration:none; cursor:pointer; }
 .x-welcome-private:disabled { opacity:.55; cursor:default; }
