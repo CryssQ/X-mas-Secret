@@ -140,9 +140,6 @@ function PodiumPlayer({
           size={position === 1 ? 76 : 58}
         />
 
-        <span className="xr-podium-rank">
-          {position}
-        </span>
       </div>
 
       <span className="xr-podium-name">
@@ -360,9 +357,7 @@ export default function RankingPage({
     (entry) => entry.rank <= 3
   );
 
-  const leaderboard = entries.filter(
-    (entry) => entry.rank > 3
-  );
+  const leaderboard = entries;
 
   return (
     <section className="xr-page">
@@ -469,6 +464,52 @@ export default function RankingPage({
             </div>
           )}
 
+          {leaderboard.length > 0 && (
+            <section className="xr-section">
+              <div className="xr-section-heading">
+                <h2>Leaderboard</h2>
+
+                <span>
+                  {mode === "global" ? "Score" : "Invites"}
+                </span>
+              </div>
+
+              <div className="xr-leaderboard">
+                {leaderboard.map((entry) => (
+                  <RankingRow
+                    key={entry.secretId}
+                    entry={entry}
+                    mode={mode}
+                  />
+                ))}
+              </div>
+
+              {moreError && (
+                <p className="xr-error-message" role="alert">
+                  {moreError}
+                </p>
+              )}
+
+              {hasMore && (
+                <button
+                  type="button"
+                  className="xr-load-more"
+                  disabled={loadingMore}
+                  onClick={loadMore}
+                >
+                  {loadingMore
+                    ? "Loading..."
+                    : "Load more"}
+                </button>
+              )}
+
+              <span className="xr-list-counter">
+                {entries.length} of {total} participants
+              </span>
+            </section>
+          )}
+
+          {(!me || !entries.some((entry) => entry.isMe)) && (
           <section className="xr-section">
             <h2>Your position</h2>
 
@@ -520,49 +561,6 @@ export default function RankingPage({
             )}
           </section>
 
-          {leaderboard.length > 0 && (
-            <section className="xr-section">
-              <div className="xr-section-heading">
-                <h2>Leaderboard</h2>
-
-                <span>
-                  {mode === "global" ? "Score" : "Invites"}
-                </span>
-              </div>
-
-              <div className="xr-leaderboard">
-                {leaderboard.map((entry) => (
-                  <RankingRow
-                    key={entry.secretId}
-                    entry={entry}
-                    mode={mode}
-                  />
-                ))}
-              </div>
-
-              {moreError && (
-                <p className="xr-error-message" role="alert">
-                  {moreError}
-                </p>
-              )}
-
-              {hasMore && (
-                <button
-                  type="button"
-                  className="xr-load-more"
-                  disabled={loadingMore}
-                  onClick={loadMore}
-                >
-                  {loadingMore
-                    ? "Loading..."
-                    : "Load more"}
-                </button>
-              )}
-
-              <span className="xr-list-counter">
-                {entries.length} of {total} participants
-              </span>
-            </section>
           )}
 
           <button

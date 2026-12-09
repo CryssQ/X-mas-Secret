@@ -174,28 +174,6 @@
     border-radius: 50%;
 }
 
-.xr-podium-rank {
-    position: absolute;
-
-    right: 0;
-    bottom: -4px;
-
-    display: grid;
-    place-items: center;
-
-    width: 23px;
-    height: 23px;
-
-    border: 2px solid #0b100e;
-    border-radius: 50%;
-
-    background: var(--medal);
-    color: #141a16;
-
-    font-size: 11px;
-    font-weight: 700;
-}
-
 .xr-podium-name {
     width: 100%;
     padding: 0 2px;
@@ -670,4 +648,10 @@
 
 .xr-podium-player--1 .xr-podium-block {
     background: linear-gradient(180deg, #3b3827, #192820);
+}
+
+/* Compact personal position when outside loaded leaderboard */
+.xr-your-position {
+    min-height: 60px;
+    padding: 10px 12px;
 }
