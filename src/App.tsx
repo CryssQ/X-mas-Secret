@@ -4,34 +4,96 @@ import "./index.css";
 
 type Tab = "home" | "profile" | "achievements" | "ranking";
 
-const demoUser = {
-  name: "Christmas Player",
-  username: "@player",
-  id: "XS-00124",
-  referrals: 24,
-  score: 740,
-  rank: 42,
+type UserBadge = {
+  code: string;
+  title: string;
+  description: string;
+  icon: string;
+  category: string;
 };
 
-const badges = [
-  { icon: "❄️", name: "First Snow", description: "Joined Xmas Secret", unlocked: true },
-  { icon: "🎁", name: "First Friend", description: "Invite your first friend", unlocked: true },
-  { icon: "⭐", name: "Snow Recruiter", description: "Invite 10 friends", unlocked: true },
-  { icon: "👑", name: "Christmas Ambassador", description: "Invite 100 friends", unlocked: false },
-  { icon: "🏆", name: "Christmas Legend", description: "Invite 1,000 friends", unlocked: false },
-];
+type User = {
+  telegramId: string;
+  secretId: string;
+  referralCode: string;
+  username: string | null;
+  firstName: string;
+  lastName: string | null;
+  photoUrl: string | null;
+  score: number;
+  selectedBadge: string | null;
+  isPublic: boolean;
+  createdAt: string;
+  referrals: number;
+  badges: UserBadge[];
+};
 
-const leaderboard = [
-  { rank: 1, name: "SnowMaster", score: 985, badge: "👑" },
-  { rank: 2, name: "WinterFox", score: 960, badge: "❄️" },
-  { rank: 3, name: "Frosty", score: 940, badge: "⭐" },
-  { rank: 4, name: "NorthStar", score: 920, badge: "🎁" },
-  { rank: 5, name: "IceQueen", score: 895, badge: "❄️" },
+declare global {
+  interface Window {
+    Telegram?: {
+      WebApp?: {
+        initData: string;
+        initDataUnsafe: {
+          user?: {
+            id: number;
+            first_name: string;
+            last_name?: string;
+            username?: string;
+            photo_url?: string;
+          };
+        };
+        ready: () => void;
+        expand: () => void;
+      };
+    };
+  }
+}
+
+const badgeCatalog = [
+  {
+    code: "first_snow",
+    icon: "❄️",
+    name: "First Snow",
+    description: "Joined Xmas Secret",
+  },
+  {
+    code: "first_friend",
+    icon: "🎁",
+    name: "First Friend",
+    description: "Invite your first friend",
+  },
+  {
+    code: "snow_recruiter",
+    icon: "⭐",
+    name: "Snow Recruiter",
+    description: "Invite 10 friends",
+  },
+  {
+    code: "christmas_ambassador",
+    icon: "👑",
+    name: "Christmas Ambassador",
+    description: "Invite 100 friends",
+  },
+  {
+    code: "christmas_legend",
+    icon: "🏆",
+    name: "Christmas Legend",
+    description: "Invite 1,000 friends",
+  },
+  {
+    code: "early_bird",
+    icon: "🌟",
+    name: "Early Bird",
+    description: "Join during Pre-Season",
+  },
 ];
 
 function App() {
   const [tab, setTab] = useState<Tab>("home");
   const [timeLeft, setTimeLeft] = useState("");
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const target = new Date("2026-12-11T00:00:00+02:00").getTime();
@@ -58,7 +120,62 @@ function App() {
     return () => window.clearInterval(interval);
   }, []);
 
-  const referralLink = `https://t.me/xmas_secret_bot?start=ref_${demoUser.id}`;
+  useEffect(() => {
+    let cancelled = false;
+
+    async function authenticate() {
+      try {
+        const telegram = window.Telegram?.WebApp;
+
+        if (!telegram?.initData) {
+          throw new Error(
+            "Open Xmas Secret through Telegram to continue."
+          );
+        }
+
+        telegram.ready();
+        telegram.expand();
+
+        const response = await fetch("/api/auth", {
+          method: "POST",
+          headers: {
+            Authorization: `tma ${telegram.initData}`,
+          },
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.error || "Telegram authentication failed.");
+        }
+
+        if (!cancelled) {
+          setUser(data.user);
+          setError("");
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err instanceof Error ? err.message : "Something went wrong."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    authenticate();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const referralLink = user
+    ? `https://t.me/xmas_secret_bot?startapp=ref_${user.referralCode}`
+    : "";
 
   const copyReferral = async () => {
     try {
@@ -68,6 +185,71 @@ function App() {
       alert("Could not copy the link.");
     }
   };
+
+  if (loading) {
+    return (
+      <main className="app">
+        <div className="content">
+          <div className="panel" style={{ textAlign: "center", padding: 32 }}>
+            <div className="eyebrow">XMAS SECRET</div>
+            <h2>Opening your secret...</h2>
+            <p>Connecting to your Telegram profile.</p>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  if (error || !user) {
+    return (
+      <main className="app">
+        <div className="content">
+          <div className="panel" style={{ textAlign: "center", padding: 32 }}>
+            <div className="eyebrow">XMAS SECRET</div>
+            <h2>Unable to open your profile</h2>
+            <p>{error || "User profile not available."}</p>
+            <button
+              className="primary-button"
+              onClick={() => window.location.reload()}
+            >
+              Try again
+            </button>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  const displayName =
+    [user.firstName, user.lastName].filter(Boolean).join(" ") ||
+    user.username ||
+    "Christmas Player";
+
+  const unlockedCodes = new Set(user.badges.map((badge) => badge.code));
+
+  const badges = badgeCatalog.map((badge) => ({
+    ...badge,
+    unlocked: unlockedCodes.has(badge.code),
+  }));
+
+  const selectedBadge =
+    badges.find((badge) => badge.code === user.selectedBadge && unlockedCodes.has(badge.code)) ||
+    badges.find((badge) => badge.unlocked);
+
+  const nextMilestone =
+    user.referrals < 1
+      ? { title: "First Friend", target: 1 }
+      : user.referrals < 10
+        ? { title: "Snow Recruiter", target: 10 }
+        : user.referrals < 100
+          ? { title: "Christmas Ambassador", target: 100 }
+          : user.referrals < 1000
+            ? { title: "Christmas Legend", target: 1000 }
+            : null;
+
+  const progress = nextMilestone
+    ? Math.min(100, (user.referrals / nextMilestone.target) * 100)
+    : 100;
 
   return (
     <main className="app">
@@ -109,15 +291,15 @@ function App() {
             <div className="section-heading">
               <div>
                 <span className="eyebrow">YOUR JOURNEY</span>
-                <h2>Welcome back</h2>
+                <h2>Welcome, {user.firstName || "traveller"}</h2>
               </div>
-              <span className="small-id">{demoUser.id}</span>
+              <span className="small-id">{user.secretId}</span>
             </div>
 
             <div className="stats-grid">
-              <StatCard label="XMAS SCORE" value={demoUser.score.toString()} icon="✧" />
-              <StatCard label="REFERRALS" value={demoUser.referrals.toString()} icon="↗" />
-              <StatCard label="GLOBAL RANK" value={`#${demoUser.rank}`} icon="♛" />
+              <StatCard label="XMAS SCORE" value={user.score.toString()} icon="✧" />
+              <StatCard label="REFERRALS" value={user.referrals.toString()} icon="↗" />
+              <StatCard label="BADGES" value={user.badges.length.toString()} icon="♛" />
             </div>
 
             <div className="panel announcement">
@@ -137,32 +319,45 @@ function App() {
 
             <div className="panel profile-card">
               <div className="profile-top">
-                <div className="avatar">🎄</div>
+                {user.photoUrl ? (
+                  <img
+                    className="avatar"
+                    src={user.photoUrl}
+                    alt="Telegram profile"
+                  />
+                ) : (
+                  <div className="avatar">🎄</div>
+                )}
+
                 <div className="profile-info">
                   <div className="name-line">
-                    <h2>{demoUser.name}</h2>
-                    <span className="name-badge">❄️</span>
+                    <h2>{displayName}</h2>
+                    {selectedBadge && (
+                      <span className="name-badge">{selectedBadge.icon}</span>
+                    )}
                   </div>
-                  <span className="username">{demoUser.username}</span>
+                  <span className="username">
+                    {user.username ? `@${user.username}` : "Telegram user"}
+                  </span>
                   <span className="season-pill">PRE-SEASON 2026</span>
                 </div>
               </div>
 
               <div className="profile-id">
                 <span>SECRET ID</span>
-                <strong>{demoUser.id}</strong>
+                <strong>{user.secretId}</strong>
               </div>
 
               <div className="profile-score">
                 <span className="eyebrow">YOUR XMAS SCORE</span>
-                <strong>{demoUser.score}</strong>
+                <strong>{user.score}</strong>
                 <span className="score-caption">Your seasonal reputation</span>
               </div>
 
               <div className="profile-stats">
-                <StatCard label="REFERRALS" value={demoUser.referrals.toString()} />
-                <StatCard label="BADGES" value="3" />
-                <StatCard label="GLOBAL RANK" value={`#${demoUser.rank}`} />
+                <StatCard label="REFERRALS" value={user.referrals.toString()} />
+                <StatCard label="BADGES" value={user.badges.length.toString()} />
+                <StatCard label="GLOBAL RANK" value="—" />
               </div>
             </div>
 
@@ -171,18 +366,33 @@ function App() {
                 <span className="eyebrow">YOUR PROGRESS</span>
                 <h2>Next achievement</h2>
               </div>
-              <span className="muted">24 / 100</span>
+              <span className="muted">
+                {nextMilestone
+                  ? `${user.referrals} / ${nextMilestone.target}`
+                  : "Completed"}
+              </span>
             </div>
 
             <div className="panel progress-panel">
               <div className="progress-title">
-                <span>👑 Christmas Ambassador</span>
-                <span>24%</span>
+                <span>
+                  {nextMilestone
+                    ? `🏆 ${nextMilestone.title}`
+                    : "🏆 All referral milestones completed"}
+                </span>
+                <span>{Math.floor(progress)}%</span>
               </div>
               <div className="progress-track">
-                <div className="progress-fill" style={{ width: "24%" }} />
+                <div
+                  className="progress-fill"
+                  style={{ width: `${progress}%` }}
+                />
               </div>
-              <p>Invite 76 more friends to unlock this badge.</p>
+              <p>
+                {nextMilestone
+                  ? `Invite ${nextMilestone.target - user.referrals} more friends to unlock this badge.`
+                  : "You have reached the highest referral milestone."}
+              </p>
             </div>
 
             <div className="section-heading">
@@ -203,9 +413,13 @@ function App() {
             <div className="panel privacy-panel">
               <div>
                 <h3>Profile visibility</h3>
-                <p>Ranking privacy settings will be available here.</p>
+                <p>
+                  {user.isPublic
+                    ? "Your profile is public."
+                    : "Your profile is hidden from the ranking."}
+                </p>
               </div>
-              <span className="coming-soon">SOON</span>
+              <span className="coming-soon">SETTINGS SOON</span>
             </div>
           </section>
         )}
@@ -218,7 +432,9 @@ function App() {
             </p>
 
             <div className="achievement-summary">
-              <strong>3 <span>/ 5</span></strong>
+              <strong>
+                {user.badges.length} <span>/ {badges.length}</span>
+              </strong>
               <span>ACHIEVEMENTS UNLOCKED</span>
             </div>
 
@@ -226,9 +442,11 @@ function App() {
               {badges.map((badge) => (
                 <div
                   className={`panel badge-card ${!badge.unlocked ? "locked" : ""}`}
-                  key={badge.name}
+                  key={badge.code}
                 >
-                  <div className="badge-icon">{badge.unlocked ? badge.icon : "🔒"}</div>
+                  <div className="badge-icon">
+                    {badge.unlocked ? badge.icon : "🔒"}
+                  </div>
                   <div className="badge-info">
                     <h3>{badge.name}</h3>
                     <p>{badge.description}</p>
@@ -251,35 +469,22 @@ function App() {
 
             <div className="panel your-rank">
               <div>
-                <span className="eyebrow">YOUR POSITION</span>
-                <strong>#{demoUser.rank}</strong>
+                <span className="eyebrow">YOUR XMAS SCORE</span>
+                <strong>{user.score}</strong>
               </div>
               <div className="rank-score">
-                <strong>{demoUser.score}</strong>
-                <span>XMAS SCORE</span>
+                <strong>—</strong>
+                <span>GLOBAL RANK</span>
               </div>
             </div>
 
-            <div className="ranking-header">
-              <span>PLAYER</span>
-              <span>XMAS SCORE</span>
+            <div className="panel" style={{ padding: 24, textAlign: "center" }}>
+              <h3>The leaderboard is coming</h3>
+              <p>
+                Your profile is connected. Global rankings will appear here
+                once the ranking system is enabled.
+              </p>
             </div>
-
-            <div className="leaderboard">
-              {leaderboard.map((player) => (
-                <div className="panel leaderboard-row" key={player.rank}>
-                  <span className="rank-number">
-                    {player.rank.toString().padStart(2, "0")}
-                  </span>
-                  <span className="leader-avatar">{player.badge}</span>
-                  <strong>{player.name}</strong>
-                  <span className="leader-score">{player.score}</span>
-                </div>
-              ))}
-            </div>
-            <p className="demo-note">
-              Demonstration data. Real rankings will be connected to the database.
-            </p>
           </section>
         )}
       </div>
@@ -294,7 +499,15 @@ function App() {
   );
 }
 
-function StatCard({ label, value, icon }: { label: string; value: string; icon?: string }) {
+function StatCard({
+  label,
+  value,
+  icon,
+}: {
+  label: string;
+  value: string;
+  icon?: string;
+}) {
   return (
     <div className="panel stat-card">
       {icon && <span className="stat-icon">{icon}</span>}
@@ -304,7 +517,13 @@ function StatCard({ label, value, icon }: { label: string; value: string; icon?:
   );
 }
 
-function PageHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
+function PageHeading({
+  eyebrow,
+  title,
+}: {
+  eyebrow: string;
+  title: string;
+}) {
   return (
     <div className="page-heading">
       <span className="eyebrow">{eyebrow}</span>
