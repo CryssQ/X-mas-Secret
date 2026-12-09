@@ -1,7 +1,6 @@
+import type { HTMLAttributes, ReactNode } from "react";
 
-import type { ReactNode } from "react";
-
-type XBadgeProps = {
+export type XBadgeProps = HTMLAttributes<HTMLSpanElement> & {
   children: ReactNode;
   variant?: "default" | "gold" | "success" | "locked";
   size?: "small" | "medium";
@@ -13,9 +12,11 @@ export default function XBadge({
   variant = "default",
   size = "medium",
   className = "",
+  ...props
 }: XBadgeProps) {
   return (
     <span
+      {...props}
       className={[
         "x-badge",
         `x-badge--${variant}`,

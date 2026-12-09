@@ -1,7 +1,6 @@
+import type { HTMLAttributes, ReactNode } from "react";
 
-import type { ReactNode } from "react";
-
-type XSectionProps = {
+export type XSectionProps = Omit<HTMLAttributes<HTMLElement>, "title"> & {
   title?: string;
   description?: string;
   action?: ReactNode;
@@ -17,9 +16,10 @@ export default function XSection({
   children,
   className = "",
   gap = "medium",
+  ...props
 }: XSectionProps) {
   return (
-    <section className={`x-section x-section--${gap} ${className}`}>
+    <section {...props} className={`x-section x-section--${gap} ${className}`}>
       {(title || description || action) && (
         <header className="x-section__header">
           <div className="x-section__heading">

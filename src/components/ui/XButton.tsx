@@ -1,11 +1,11 @@
-
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-type XButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+export type XButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   children: ReactNode;
   variant?: "primary" | "secondary" | "ghost" | "danger";
   size?: "small" | "medium" | "large";
   fullWidth?: boolean;
+  loading?: boolean;
 };
 
 export default function XButton({
@@ -15,6 +15,8 @@ export default function XButton({
   fullWidth = false,
   className = "",
   type = "button",
+  loading = false,
+  disabled,
   ...props
 }: XButtonProps) {
   return (
@@ -30,8 +32,10 @@ export default function XButton({
         .filter(Boolean)
         .join(" ")}
       {...props}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
     >
-      {children}
+      {loading ? "Loading…" : children}
     </button>
   );
 }

@@ -1,0 +1,86 @@
+.app-status-spinner {
+  width: 22px;
+  height: 22px;
+
+  margin-top: 16px;
+
+  border: 2px solid rgba(212, 184, 122, 0.15);
+  border-top-color: #d4b87a;
+  border-radius: 50%;
+
+  animation: app-status-spin 850ms linear infinite;
+}
+
+@keyframes app-status-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Brand symbol animation */
+
+.app-status-symbol {
+  animation: app-symbol-breathe 3s ease-in-out infinite;
+}
+
+@keyframes app-symbol-breathe {
+
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-status-symbol {
+    animation: none;
+  }
+
+  .app-status-spinner {
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* Page entrances: no transform on ancestors of fixed overlays. */
+.home-page, .xp-page, .xr-page {
+  animation: x-page-enter var(--duration-normal, 220ms) ease-out;
+}
+@keyframes x-page-enter {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+/* Shared controls: short feedback without layout shifts. */
+.x-button {
+  transition: opacity var(--duration-fast, 150ms) ease,
+              transform var(--duration-fast, 150ms) ease;
+}
+.x-button:active:not(:disabled) { transform: scale(0.98); }
+.xp-progress-fill {
+  transition: width var(--duration-normal, 220ms) ease-out;
+}
+/* Native dialog entrance; no delayed close or focus changes. */
+.x-sheet[open] { animation: x-sheet-enter 250ms cubic-bezier(.22,1,.36,1) both; }
+.x-sheet[open]::backdrop { animation: x-backdrop-enter 180ms ease-out both; }
+@keyframes x-sheet-enter {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes x-backdrop-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

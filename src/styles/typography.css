@@ -1,0 +1,46 @@
+.page-heading {
+  margin: 0;
+}
+
+.page-heading h1 {
+  margin: 4px 0 0;
+  font-size: var(--font-large-title);
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1.15;
+}
+
+.page-description {
+  color: var(--color-text-secondary);
+  font-size: var(--font-subheadline);
+}
+
+.eyebrow {
+  color: var(--muted);
+  font-size: var(--font-caption);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.muted,
+.small-id,
+.season-label {
+  color: var(--muted);
+  font-size: var(--font-footnote);
+  letter-spacing: 0;
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.section-heading h2 {
+  margin-top: 4px;
+  font-size: var(--font-title-secondary);
+  font-weight: 650;
+  letter-spacing: -.5px;
+}

@@ -15,74 +15,9 @@ import { XAsset } from "./components/assets";
 import { ASSETS } from "./config/assets";
 import { ACHIEVEMENTS } from "./config/achievements";
 
+import type { User, ReferralMilestone } from "./types";
+
 type Tab = NavigationTab;
-
-type UserBadge = {
-  code: string;
-  title: string;
-  description: string;
-  icon: string;
-  category: string;
-};
-
-type User = {
-  telegramId: string;
-  secretId: string;
-  referralCode: string;
-  username: string | null;
-  firstName: string;
-  lastName: string | null;
-  photoUrl: string | null;
-  score: number;
-  selectedBadge: string | null;
-  isPublic: boolean;
-  createdAt: string;
-  referrals: number;
-  badges: UserBadge[];
-};
-
-type SafeAreaInset = {
-  top: number;
-  bottom: number;
-  left: number;
-  right: number;
-};
-
-declare global {
-  interface Window {
-    Telegram?: {
-      WebApp?: {
-        initData: string;
-
-        initDataUnsafe: {
-          user?: {
-            id: number;
-            first_name: string;
-            last_name?: string;
-            username?: string;
-            photo_url?: string;
-          };
-        };
-
-        ready: () => void;
-        expand: () => void;
-
-        safeAreaInset?: SafeAreaInset;
-        contentSafeAreaInset?: SafeAreaInset;
-
-        onEvent?: (
-          event: string,
-          callback: () => void
-        ) => void;
-
-        offEvent?: (
-          event: string,
-          callback: () => void
-        ) => void;
-      };
-    };
-  }
-}
 
 // Centralized achievement catalog
 
@@ -98,7 +33,7 @@ const badgeCatalog = Object.entries(
 
 // Referral milestones
 
-const REFERRAL_MILESTONES = [
+const REFERRAL_MILESTONES: ReferralMilestone[] = [
   {
     title: ACHIEVEMENTS.first_friend.name,
     target: 1,

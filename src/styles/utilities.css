@@ -1,0 +1,12 @@
+.glass {
+  background: var(--color-surface-glass);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+.skeleton {
+  color: transparent !important;
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-medium);
+  pointer-events: none;
+}

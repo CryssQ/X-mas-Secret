@@ -14,6 +14,7 @@ type XAssetProps = {
   className?: string;
   fit?: "contain" | "cover";
   style?: CSSProperties;
+  loading?: "eager" | "lazy";
 };
 
 export default function XAsset({
@@ -24,6 +25,7 @@ export default function XAsset({
   className = "",
   fit = "contain",
   style,
+  loading = "eager",
 }: XAssetProps) {
   const [failedSources, setFailedSources] =
     useState<string[]>([]);
@@ -54,6 +56,8 @@ export default function XAsset({
           src={currentSrc}
           alt={alt}
           draggable={false}
+          decoding="async"
+          loading={loading}
           style={{ objectFit: fit }}
           onError={() =>
             setFailedSources((previous) => [

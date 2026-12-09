@@ -8,50 +8,14 @@ import {
 import { XAsset, XAchievement } from "../components/assets";
 import { ASSETS } from "../config/assets";
 
+import type { User, Achievement, SelectedBadge, ReferralMilestone } from "../types";
 import "./ProfilePage.css";
-
-type UserBadge = {
-  code: string;
-  title: string;
-  description: string;
-  icon: string;
-  category: string;
-};
-
-type User = {
-  telegramId: string;
-  secretId: string;
-  referralCode: string;
-  username: string | null;
-  firstName: string;
-  lastName: string | null;
-  photoUrl: string | null;
-  score: number;
-  selectedBadge: string | null;
-  isPublic: boolean;
-  createdAt: string;
-  referrals: number;
-  badges: UserBadge[];
-};
-
-type Achievement = {
-  code: string;
-  name: string;
-  description: string;
-  unlocked: boolean;
-};
 
 type ProfilePageProps = {
   user: User;
   displayName: string;
-  selectedBadge: {
-    code: string;
-    name: string;
-  } | undefined;
-  nextMilestone: {
-    title: string;
-    target: number;
-  } | null;
+  selectedBadge: SelectedBadge | undefined;
+  nextMilestone: ReferralMilestone | null;
   progress: number;
   referralLink: string;
   achievements: Achievement[];

@@ -1,7 +1,6 @@
-
 import type { HTMLAttributes, ReactNode } from "react";
 
-type XCardProps = HTMLAttributes<HTMLDivElement> & {
+export type XCardProps = HTMLAttributes<HTMLDivElement> & {
   children: ReactNode;
   variant?: "default" | "accent";
   padding?: "none" | "small" | "medium" | "large";

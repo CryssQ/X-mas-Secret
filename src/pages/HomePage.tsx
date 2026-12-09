@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 
 import {
   XIcon,
@@ -43,53 +43,22 @@ function getCountdown() {
   };
 }
 
-export default function HomePage({
-  score,
-  referrals,
-  achievements,
-  onOpenProfile,
-}: HomePageProps) {
+const SeasonCard = memo(function SeasonCard() {
   const [countdown, setCountdown] =
     useState(getCountdown);
 
   // Season countdown
 
   useEffect(() => {
+    if (getCountdown().started) return;
     const interval = window.setInterval(() => {
-      setCountdown(getCountdown());
+      const next = getCountdown();
+      setCountdown(next);
+      if (next.started) window.clearInterval(interval);
     }, 1000);
 
     return () => window.clearInterval(interval);
   }, []);
-
-  // Current date
-
-  const date = new Intl.DateTimeFormat("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    timeZone: "Europe/Kyiv",
-  }).format(new Date());
-
-  // User activity
-
-  const activity: ActivityItem[] = [
-    {
-      label: "Xmas Score",
-      value: score,
-      icon: "score",
-    },
-    {
-      label: "Referrals",
-      value: referrals,
-      icon: "users",
-    },
-    {
-      label: "Achievements",
-      value: achievements,
-      icon: "award",
-    },
-  ];
 
   // Countdown items
 
@@ -113,29 +82,6 @@ export default function HomePage({
   ];
 
   return (
-    <section className="home-page">
-
-      {/* Page heading */}
-
-      <header className="home-heading">
-        <div className="home-heading-content">
-          <span className="home-date">
-            {date}
-          </span>
-
-          <h1>Home</h1>
-        </div>
-
-        <XAsset
-          src={ASSETS.brand.symbol}
-          size={36}
-          className="home-brand-symbol"
-          alt="Xmas Secret"
-        />
-      </header>
-
-      {/* Season card */}
-
       <section className="home-season">
 
         <div className="home-season-top">
@@ -201,6 +147,68 @@ export default function HomePage({
         )}
       </section>
 
+  );
+});
+
+export default function HomePage({
+  score,
+  referrals,
+  achievements,
+  onOpenProfile,
+}: HomePageProps) {
+  // Current date
+
+  const date = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    timeZone: "Europe/Kyiv",
+  }).format(new Date());
+
+  // User activity
+
+  const activity: ActivityItem[] = [
+    {
+      label: "Xmas Score",
+      value: score,
+      icon: "score",
+    },
+    {
+      label: "Referrals",
+      value: referrals,
+      icon: "users",
+    },
+    {
+      label: "Achievements",
+      value: achievements,
+      icon: "award",
+    },
+  ];
+
+  return (
+    <section className="home-page">
+
+      {/* Page heading */}
+
+      <header className="home-heading">
+        <div className="home-heading-content">
+          <span className="home-date">
+            {date}
+          </span>
+
+          <h1>Home</h1>
+        </div>
+
+        <XAsset
+          src={ASSETS.brand.symbol}
+          size={36}
+          className="home-brand-symbol"
+          alt="Xmas Secret"
+        />
+      </header>
+
+      <SeasonCard />
+
       {/* User activity */}
 
       <section className="home-section">
@@ -248,6 +256,7 @@ export default function HomePage({
           <div className="home-news-art">
             <XAsset
               src={ASSETS.illustrations.invitation}
+              loading="lazy"
               fallback={ASSETS.brand.symbol}
               className="home-news-image"
               fit="contain"
