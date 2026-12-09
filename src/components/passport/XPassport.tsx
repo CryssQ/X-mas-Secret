@@ -40,7 +40,7 @@ export default function XPassport({user,globalRank}: {user: User; globalRank: nu
     const controller=new AbortController();let active=true;
     setPhotoLoading(true);
     fetch('/api/passport?avatar=1',{headers:{Authorization:`tma ${telegram?.initData ?? ''}`},signal:controller.signal})
-      .then(async r=>{const data=await r.json().catch(()=>null);if(!r.ok)throw new Error(data?.error||`AVATAR_HTTP_${r.status}`);if(typeof data?.dataUrl!=='string'||!/^data:image\/(jpeg|png|webp);base64,/.test(data.dataUrl))throw new Error('AVATAR_RESPONSE_FORMAT');return data.dataUrl;})
+      .then(async r=>{const data=await r.json().catch(()=>null);if(!r.ok)throw new Error((typeof data?.error==='string' && /^AVATAR_[A-Z0-9_]+$/.test(data.error))?data.error:`AVATAR_HTTP_${r.status}`);if(typeof data?.dataUrl!=='string'||!/^data:image\/(jpeg|png|webp|svg\+xml);base64,/.test(data.dataUrl))throw new Error('AVATAR_RESPONSE_FORMAT');return data.dataUrl;})
       .then(dataUrl=>{if(!active)return;const img=new Image();img.onload=()=>{if(active){setPhoto(img);setPhotoLoading(false);}};img.onerror=()=>{if(active){setPhotoFailed(true);setPhotoError('AVATAR_DECODE');setPhotoLoading(false);}};img.src=dataUrl;})
       .catch(e=>{if(active){setPhotoFailed(true);setPhotoError(e instanceof Error&&/^AVATAR_[A-Z0-9_]+$/.test(e.message)?e.message:'AVATAR_REQUEST_FAILED');setPhotoLoading(false);}});
     return ()=>{active=false;controller.abort();};

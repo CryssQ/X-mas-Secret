@@ -12,7 +12,7 @@ export default async function handler(req: VercelRequest,res: VercelResponse){
       if(req.query.avatar==='1'){
         const auth=req.headers.authorization;
         const user=auth?.startsWith('tma ')?verifyTelegramInitData(auth.slice(4)):null;
-        if(!user)return res.status(401).end();
+        if(!user)return res.status(401).json({error:'AVATAR_HTTP_401'});
         // Only use the photo URL from verified Telegram initData, never a client query.
         if(user.photoUrl){
           try {
@@ -28,7 +28,8 @@ export default async function handler(req: VercelRequest,res: VercelResponse){
           }catch{ /* Fall back to Bot API. */ }
         }
 
-        if(!botToken)return res.status(503).end();
+        const botToken=process.env.TELEGRAM_BOT_TOKEN;
+        if(!botToken)return res.status(503).json({error:"AVATAR_TOKEN_MISSING"});
         const base=`https://api.telegram.org/bot${botToken}`;
         try {
           const photos=await fetch(`${base}/getUserProfilePhotos?user_id=${encodeURIComponent(user.id)}&limit=1`,{signal:AbortSignal.timeout(8000)}).then(r=>r.json());
