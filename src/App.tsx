@@ -15,7 +15,7 @@ import { XAsset } from "./components/assets";
 import { ASSETS } from "./config/assets";
 import { ACHIEVEMENTS } from "./config/achievements";
 
-import type { User, ReferralMilestone } from "./types";
+import type { User, ReferralMilestone, ProfileSettings, ProfilePatch } from "./types";
 
 type Tab = NavigationTab;
 
@@ -63,6 +63,53 @@ function App() {
 
   const [error, setError] =
     useState("");
+
+  const [globalRank, setGlobalRank] = useState<number | null>(null);
+  const [settingsBusy, setSettingsBusy] = useState(false);
+  const [settingsError, setSettingsError] = useState("");
+  const [settingsReady, setSettingsReady] = useState(false);
+
+  async function requestSettings(patch?: ProfilePatch, signal?: AbortSignal) {
+    const initData = window.Telegram?.WebApp?.initData;
+    if (!initData) throw new Error("Open Xmas Secret through Telegram.");
+    const response = await fetch("/api/profile", {
+      method: patch ? "PATCH" : "GET",
+      headers: { Authorization: `tma ${initData}`, "Content-Type": "application/json" },
+      body: patch ? JSON.stringify(patch) : undefined,
+      signal,
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) throw new Error(data.error || "Profile request failed.");
+    return data.settings as ProfileSettings;
+  }
+
+  function applySettings(settings: ProfileSettings) {
+    setUser(previous => previous ? { ...previous, selectedBadge: settings.selectedBadge, isPublic: settings.isPublic } : previous);
+    setGlobalRank(settings.globalRank);
+  }
+
+  const authenticated = Boolean(user);
+  useEffect(() => {
+    if (!authenticated || tab !== "profile") return;
+    const controller = new AbortController();
+    setSettingsReady(false);
+    setSettingsError("");
+    requestSettings(undefined, controller.signal).then(settings => {
+      if (!controller.signal.aborted) { applySettings(settings); setSettingsReady(true); }
+    }).catch(err => {
+      if (!controller.signal.aborted) setSettingsError(err instanceof Error ? err.message : "Profile request failed.");
+    });
+    return () => controller.abort();
+  }, [authenticated, tab]);
+
+  async function saveSettings(patch: ProfilePatch) {
+    if (settingsBusy || !settingsReady) return;
+    setSettingsBusy(true);
+    setSettingsError("");
+    try { applySettings(await requestSettings(patch)); }
+    catch (err) { setSettingsError(err instanceof Error ? err.message : "Could not save settings."); }
+    finally { setSettingsBusy(false); }
+  }
 
   // Telegram Safe Area
 
@@ -313,9 +360,6 @@ function App() {
       (badge) =>
         badge.code === user.selectedBadge &&
         badge.unlocked
-    ) ||
-    badges.find(
-      (badge) => badge.unlocked
     );
 
   const unlockedAchievements = badges.filter(
@@ -369,6 +413,10 @@ function App() {
             referralLink={referralLink}
             achievements={badges}
             onCopyReferral={copyReferral}
+            globalRank={globalRank}
+            settingsBusy={settingsBusy || !settingsReady}
+            settingsError={settingsError}
+            onSaveSettings={saveSettings}
           />
         )}
 
@@ -382,7 +430,7 @@ function App() {
 
       <XNavigation
         activeTab={tab}
-        onTabChange={setTab}
+        onTabChange={(next) => { if (!settingsBusy) setTab(next); }}
         photoUrl={user.photoUrl}
       />
     </main>

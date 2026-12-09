@@ -8,7 +8,8 @@ import {
 import { XAsset, XAchievement } from "../components/assets";
 import { ASSETS } from "../config/assets";
 
-import type { User, Achievement, SelectedBadge, ReferralMilestone } from "../types";
+import type { User, Achievement, SelectedBadge, ReferralMilestone, ProfilePatch } from "../types";
+import XSwitch from "../components/ui/XSwitch";
 import "./ProfilePage.css";
 
 type ProfilePageProps = {
@@ -20,6 +21,10 @@ type ProfilePageProps = {
   referralLink: string;
   achievements: Achievement[];
   onCopyReferral: () => void;
+  globalRank: number | null;
+  settingsBusy: boolean;
+  settingsError: string;
+  onSaveSettings: (patch: ProfilePatch) => Promise<void>;
 };
 
 function ProfileRow({
@@ -57,6 +62,7 @@ export default function ProfilePage({
   referralLink,
   achievements,
   onCopyReferral,
+  globalRank, settingsBusy, settingsError, onSaveSettings,
 }: ProfilePageProps) {
   const [activeAchievement, setActiveAchievement] =
     useState<Achievement | null>(null);
@@ -179,7 +185,7 @@ export default function ProfilePage({
           <ProfileRow
             icon="trophy"
             label="Global rank"
-            value="—"
+            value={user.isPublic && globalRank !== null ? `#${globalRank}` : "—"}
           />
 
           <ProfileRow
@@ -332,11 +338,11 @@ export default function ProfilePage({
               </small>
             </div>
 
-            <span className="xp-coming-soon">
-              Coming soon
-            </span>
+            <XSwitch checked={user.isPublic} disabled={settingsBusy} aria-label="Public profile" onChange={isPublic => void onSaveSettings({ isPublic })} />
           </div>
         </div>
+        <p className="xp-settings-note">Public profiles display your name, username, avatar and score in rankings. Only enable this if you want others to see them.</p>
+        {settingsError && <p role="alert" className="xp-settings-error">{settingsError}</p>}
       </section>
 
       {/* Achievement details */}
@@ -397,6 +403,13 @@ export default function ProfilePage({
             </span>
 
             <p>{activeAchievement.description}</p>
+            {settingsError && <p role="alert" className="xp-settings-error">{settingsError}</p>}
+            {activeAchievement.unlocked && (
+              <button type="button" className="xp-primary-button" disabled={settingsBusy}
+                onClick={() => void onSaveSettings({ selectedBadge: user.selectedBadge === activeAchievement.code ? null : activeAchievement.code })}>
+                {settingsBusy ? "Please wait…" : user.selectedBadge === activeAchievement.code ? "Remove from profile" : "Display on profile"}
+              </button>
+            )}
 
             <button
               type="button"

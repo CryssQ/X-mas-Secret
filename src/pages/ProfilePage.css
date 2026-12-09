@@ -559,3 +559,6 @@
         transition: none;
     }
 }
+.xp-settings-note { font-size: 13px; color: var(--color-text-muted); margin: 8px 0 0; }
+.xp-settings-error { font-size: 13px; color: var(--color-danger); }
+.xp-primary-button:disabled { opacity: .5; cursor: default; }
