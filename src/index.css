@@ -196,7 +196,7 @@ img {
   margin: 0 auto;
 
   padding-top: var(--safe-top);
-  padding-bottom: calc(100px + var(--safe-bottom));
+  padding-bottom: calc(86px + var(--safe-bottom, 0px));
 }
 
 .content {

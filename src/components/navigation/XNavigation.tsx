@@ -1,6 +1,6 @@
 
+import { useEffect, useState } from "react";
 import "./XNavigation.css";
-import { XAvatar } from "../ui";
 
 export type NavigationTab = "home" | "profile" | "ranking";
 
@@ -19,14 +19,20 @@ const navigationItems: {
   { id: "ranking", label: "Ranking" },
 ];
 
-function NavigationIcon({ tab }: { tab: NavigationTab }) {
+function NavigationIcon({
+  tab,
+  active,
+}: {
+  tab: NavigationTab;
+  active: boolean;
+}) {
   const commonProps = {
     width: 24,
     height: 24,
     viewBox: "0 0 24 24",
     fill: "none",
     stroke: "currentColor",
-    strokeWidth: 1.7,
+    strokeWidth: active ? 2 : 1.7,
     strokeLinecap: "round" as const,
     strokeLinejoin: "round" as const,
     "aria-hidden": true as const,
@@ -36,21 +42,9 @@ function NavigationIcon({ tab }: { tab: NavigationTab }) {
     case "home":
       return (
         <svg {...commonProps}>
-          <path d="m3 10 9-7 9 7" />
-          <path d="M5 9v11h14V9" />
-          <path d="M9 20v-7h6v7" />
-        </svg>
-      );
-
-    case "ranking":
-      return (
-        <svg {...commonProps}>
-          <path d="M8 4h8v5a4 4 0 0 1-8 0V4Z" />
-          <path d="M8 6H4v2a4 4 0 0 0 4 4" />
-          <path d="M16 6h4v2a4 4 0 0 1-4 4" />
-          <path d="M12 13v5" />
-          <path d="M8 21h8" />
-          <path d="M9 18h6" />
+          <path d="M3 10.5 12 3l9 7.5" />
+          <path d="M5.5 9v11h13V9" />
+          <path d="M10 20v-6h4v6" />
         </svg>
       );
 
@@ -58,7 +52,17 @@ function NavigationIcon({ tab }: { tab: NavigationTab }) {
       return (
         <svg {...commonProps}>
           <circle cx="12" cy="8" r="4" />
-          <path d="M4 21a8 8 0 0 1 16 0" />
+          <path d="M4.5 21v-1a7.5 7.5 0 0 1 15 0v1" />
+        </svg>
+      );
+
+    case "ranking":
+      return (
+        <svg {...commonProps}>
+          <path d="M7 4h10v6a5 5 0 0 1-10 0V4Z" />
+          <path d="M7 6H3v2a4 4 0 0 0 4 4" />
+          <path d="M17 6h4v2a4 4 0 0 1-4 4" />
+          <path d="M12 15v5M8 21h8" />
         </svg>
       );
   }
@@ -69,8 +73,43 @@ export default function XNavigation({
   onTabChange,
   photoUrl,
 }: XNavigationProps) {
+  const [avatarFailed, setAvatarFailed] = useState(false);
+
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [photoUrl]);
+
+  const activeIndex = Math.max(
+    0,
+    navigationItems.findIndex(
+      (item) => item.id === activeTab
+    )
+  );
+
+  const handleTabChange = (tab: NavigationTab) => {
+    if (tab === activeTab) return;
+
+    onTabChange(tab);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "instant",
+    });
+  };
+
   return (
-    <nav className="x-navigation" aria-label="Main navigation">
+    <nav
+      className="x-navigation"
+      aria-label="Main navigation"
+    >
+      <div
+        className="x-navigation__indicator"
+        style={{
+          transform: `translateX(${activeIndex * 100}%)`,
+        }}
+        aria-hidden="true"
+      />
+
       {navigationItems.map((item) => {
         const active = activeTab === item.id;
 
@@ -81,24 +120,32 @@ export default function XNavigation({
             className={`x-navigation__item ${
               active ? "is-active" : ""
             }`}
-            onClick={() => onTabChange(item.id)}
+            onClick={() => handleTabChange(item.id)}
             aria-current={active ? "page" : undefined}
             aria-label={item.label}
           >
             <span className="x-navigation__icon">
-              {item.id === "profile" && photoUrl ? (
-                <XAvatar
+              {item.id === "profile" &&
+              photoUrl &&
+              !avatarFailed ? (
+                <img
+                  className="x-navigation__avatar"
                   src={photoUrl}
                   alt=""
-                  size="small"
-                  className="x-navigation__avatar"
+                  draggable={false}
+                  onError={() => setAvatarFailed(true)}
                 />
               ) : (
-                <NavigationIcon tab={item.id} />
+                <NavigationIcon
+                  tab={item.id}
+                  active={active}
+                />
               )}
             </span>
 
-            <small>{item.label}</small>
+            <span className="x-navigation__label">
+              {item.label}
+            </span>
           </button>
         );
       })}
