@@ -13,7 +13,7 @@ export default async function handler(req: VercelRequest,res: VercelResponse){
       if(typeof token!=='string'||! /^[a-f0-9]{48}$/.test(token))return res.status(404).end();
       const rows=await sql`SELECT png FROM passport_images WHERE token=${token} AND created_at > NOW()-INTERVAL '24 hours'`;
       if(!rows.length)return res.status(404).end();
-      res.setHeader('Content-Type','image/png');return res.status(200).send(Buffer.from(rows[0].png,'base64'));
+      res.setHeader('Content-Type','image/png');res.setHeader('Content-Disposition','inline; filename="xmas-passport.png"');res.setHeader('Access-Control-Allow-Origin','*');return res.status(200).send(Buffer.from(rows[0].png,'base64'));
     }
     if(req.method!=='POST')return res.status(405).end();
     const auth=req.headers.authorization;
