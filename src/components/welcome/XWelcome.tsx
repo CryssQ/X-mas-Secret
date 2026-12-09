@@ -25,8 +25,8 @@ export default function XWelcome({open,busy,error,onJoin,onPrivate}: Props) {
       </section>
       <div className="x-welcome-actions">
         <p className="x-welcome-note">
-  Joining shares your first name, avatar, badge,
-  score and referrals. Change in Profile.
+  Joining shares your name and avatar
+  Change in Profile.
 </p>
         <XButton fullWidth size="large" variant="secondary" loading={busy} onClick={onJoin}>Join the ranking</XButton>
         <button type="button" className="x-welcome-private" disabled={busy} onClick={onPrivate}>Continue privately</button>
