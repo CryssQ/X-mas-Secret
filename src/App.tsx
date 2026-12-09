@@ -10,7 +10,7 @@ import XNavigation, {
   type NavigationTab,
 } from "./components/navigation/XNavigation";
 
-import { XSheet, XButton } from "./components/ui";
+import XWelcome from "./components/welcome/XWelcome";
 import { XAsset } from "./components/assets";
 
 import { ASSETS } from "./config/assets";
@@ -457,15 +457,8 @@ function App() {
 
       </div>
 
-      <XSheet open={rankingPrompt} onClose={dismissRankingPrompt} title="Join the ranking">
-        <div style={{ display: "grid", gap: 12 }}>
-          <p>Discover your global position. Your first name, avatar, active achievement, score and referral count will be visible to other participants.</p>
-          <p>You can stay private and change your choice anytime in Profile.</p>
-          {joinError && <p role="alert">{joinError}</p>}
-          <XButton fullWidth loading={joiningRanking} onClick={() => void joinRanking()}>Join ranking</XButton>
-          <XButton fullWidth variant="secondary" disabled={joiningRanking} onClick={dismissRankingPrompt}>Stay private</XButton>
-        </div>
-      </XSheet>
+      <XWelcome open={rankingPrompt} busy={joiningRanking} error={joinError}
+        onJoin={() => void joinRanking()} onPrivate={dismissRankingPrompt} />
       <XNavigation
         activeTab={tab}
         onTabChange={(next) => { if (!settingsBusy) setTab(next); }}
