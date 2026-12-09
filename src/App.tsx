@@ -1,8 +1,11 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@telegram-apps/telegram-ui";
+
 import ProfilePage from "./pages/ProfilePage";
 import HomePage from "./pages/HomePage";
+import RankingPage from "./pages/RankingPage";
+
 import XNavigation, {
   type NavigationTab,
 } from "./components/navigation/XNavigation";
@@ -45,6 +48,7 @@ declare global {
     Telegram?: {
       WebApp?: {
         initData: string;
+
         initDataUnsafe: {
           user?: {
             id: number;
@@ -116,8 +120,11 @@ const badgeCatalog = [
 
 function App() {
   const [tab, setTab] = useState<Tab>("home");
+
   const [user, setUser] = useState<User | null>(null);
+
   const [loading, setLoading] = useState(true);
+
   const [error, setError] = useState("");
 
   // Telegram Safe Area
@@ -398,8 +405,6 @@ function App() {
     <main className="app">
       <div className="content">
 
-        {/* Home */}
-
         {tab === "home" && (
           <HomePage
             score={user.score}
@@ -408,8 +413,6 @@ function App() {
             onOpenProfile={() => setTab("profile")}
           />
         )}
-
-        {/* Profile */}
 
         {tab === "profile" && (
           <ProfilePage
@@ -424,54 +427,13 @@ function App() {
           />
         )}
 
-        {/* Ranking */}
-
         {tab === "ranking" && (
-          <section className="page">
-            <PageHeading
-              eyebrow="THE COMMUNITY"
-              title="Global ranking"
-            />
-
-            <p className="page-description">
-              The players shaping the Xmas Secret universe.
-            </p>
-
-            <div className="panel your-rank">
-              <div>
-                <span className="eyebrow">
-                  YOUR XMAS SCORE
-                </span>
-
-                <strong>{user.score}</strong>
-              </div>
-
-              <div className="rank-score">
-                <strong>—</strong>
-                <span>GLOBAL RANK</span>
-              </div>
-            </div>
-
-            <div
-              className="panel"
-              style={{
-                padding: 24,
-                textAlign: "center",
-              }}
-            >
-              <h3>The leaderboard is coming</h3>
-
-              <p>
-                Your profile is connected. Global rankings
-                will appear here once the ranking system
-                is enabled.
-              </p>
-            </div>
-          </section>
+          <RankingPage
+            isPublic={user.isPublic}
+          />
         )}
-      </div>
 
-      {/* Bottom Navigation */}
+      </div>
 
       <XNavigation
         activeTab={tab}
@@ -479,24 +441,6 @@ function App() {
         photoUrl={user.photoUrl}
       />
     </main>
-  );
-}
-
-function PageHeading({
-  eyebrow,
-  title,
-}: {
-  eyebrow: string;
-  title: string;
-}) {
-  return (
-    <div className="page-heading">
-      <span className="eyebrow">
-        {eyebrow}
-      </span>
-
-      <h1>{title}</h1>
-    </div>
   );
 }
 
