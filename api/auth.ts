@@ -8,6 +8,7 @@ import { randomBytes } from "node:crypto";
 
 import { sql } from "./_lib/db.js";
 import { verifyTelegramInitData } from "./_lib/telegram.js";
+import { syncAchievements } from "./_lib/achievements.js";
 import { recalculateUserScore } from "./_lib/score.js";
 
 export default async function handler(
@@ -80,18 +81,6 @@ export default async function handler(
       `;
 
       if (created.length > 0) {
-        await sql`
-          INSERT INTO user_badges (
-            user_id,
-            badge_code
-          )
-          VALUES (
-            ${telegramUser.id},
-            'early_bird'
-          )
-          ON CONFLICT DO NOTHING
-        `;
-
         const startParam = telegramUser.startParam ?? "";
 
         const incomingReferralCode =
@@ -138,31 +127,7 @@ export default async function handler(
                 WHERE telegram_id = ${telegramUser.id}
               `;
 
-              await sql`
-                INSERT INTO user_badges (
-                  user_id,
-                  badge_code
-                )
-                SELECT
-                  ${inviterId},
-                  milestone.badge_code
-                FROM (
-                  VALUES
-                    ('first_friend', 1),
-                    ('snow_recruiter', 10),
-                    ('christmas_ambassador', 100),
-                    ('christmas_legend', 1000)
-                ) AS milestone(
-                  badge_code,
-                  required_count
-                )
-                WHERE (
-                  SELECT COUNT(*)
-                  FROM referrals
-                  WHERE inviter_id = ${inviterId}
-                ) >= milestone.required_count
-                ON CONFLICT DO NOTHING
-              `;
+              await syncAchievements(inviterId);
 
               await recalculateUserScore(inviterId);
             }
@@ -183,6 +148,8 @@ export default async function handler(
         last_active_at = NOW()
       WHERE telegram_id = ${telegramUser.id}
     `;
+
+    await syncAchievements(String(telegramUser.id));
 
     await recalculateUserScore(
       String(telegramUser.id)
