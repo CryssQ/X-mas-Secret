@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@telegram-apps/telegram-ui";
 import ProfilePage from "./pages/ProfilePage";
+import HomePage from "./pages/HomePage";
 import XNavigation, {
   type NavigationTab,
 } from "./components/navigation/XNavigation";
@@ -32,6 +33,13 @@ type User = {
   badges: UserBadge[];
 };
 
+type SafeAreaInset = {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+};
+
 declare global {
   interface Window {
     Telegram?: {
@@ -46,31 +54,22 @@ declare global {
             photo_url?: string;
           };
         };
+
         ready: () => void;
         expand: () => void;
-        safeAreaInset?: {
-  top: number;
-  bottom: number;
-  left: number;
-  right: number;
-};
 
-contentSafeAreaInset?: {
-  top: number;
-  bottom: number;
-  left: number;
-  right: number;
-};
+        safeAreaInset?: SafeAreaInset;
+        contentSafeAreaInset?: SafeAreaInset;
 
-onEvent?: (
-  event: string,
-  callback: () => void
-) => void;
+        onEvent?: (
+          event: string,
+          callback: () => void
+        ) => void;
 
-offEvent?: (
-  event: string,
-  callback: () => void
-) => void;
+        offEvent?: (
+          event: string,
+          callback: () => void
+        ) => void;
       };
     };
   }
@@ -117,71 +116,70 @@ const badgeCatalog = [
 
 function App() {
   const [tab, setTab] = useState<Tab>("home");
-  const [timeLeft, setTimeLeft] = useState("");
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-  const telegram = window.Telegram?.WebApp;
-
-  if (!telegram) return;
-
-  const updateSafeArea = () => {
-    const root = document.documentElement;
-
-    const safe = telegram.safeAreaInset;
-    const content = telegram.contentSafeAreaInset;
-
-    root.style.setProperty(
-      "--app-safe-top",
-      `${(safe?.top ?? 0) + (content?.top ?? 0)}px`
-    );
-
-    root.style.setProperty(
-      "--app-safe-bottom",
-      `${(safe?.bottom ?? 0) + (content?.bottom ?? 0)}px`
-    );
-  };
-
-  updateSafeArea();
-
-  telegram.onEvent?.("safeAreaChanged", updateSafeArea);
-  telegram.onEvent?.("contentSafeAreaChanged", updateSafeArea);
-  telegram.onEvent?.("viewportChanged", updateSafeArea);
-
-  return () => {
-    telegram.offEvent?.("safeAreaChanged", updateSafeArea);
-    telegram.offEvent?.("contentSafeAreaChanged", updateSafeArea);
-    telegram.offEvent?.("viewportChanged", updateSafeArea);
-  };
-}, []);
+  // Telegram Safe Area
 
   useEffect(() => {
-    const target = new Date("2026-12-11T00:00:00+02:00").getTime();
+    const telegram = window.Telegram?.WebApp;
 
-    const update = () => {
-      const difference = target - Date.now();
+    if (!telegram) return;
 
-      if (difference <= 0) {
-        setTimeLeft("Pre-Season is open");
-        return;
-      }
+    const updateSafeArea = () => {
+      const root = document.documentElement;
 
-      const days = Math.floor(difference / 86400000);
-      const hours = Math.floor((difference % 86400000) / 3600000);
-      const minutes = Math.floor((difference % 3600000) / 60000);
-      const seconds = Math.floor((difference % 60000) / 1000);
+      const safe = telegram.safeAreaInset;
+      const content = telegram.contentSafeAreaInset;
 
-      setTimeLeft(`${days}d ${hours}h ${minutes}m ${seconds}s`);
+      root.style.setProperty(
+        "--app-safe-top",
+        `${(safe?.top ?? 0) + (content?.top ?? 0)}px`
+      );
+
+      root.style.setProperty(
+        "--app-safe-bottom",
+        `${(safe?.bottom ?? 0) + (content?.bottom ?? 0)}px`
+      );
     };
 
-    update();
+    updateSafeArea();
 
-    const interval = window.setInterval(update, 1000);
+    telegram.onEvent?.(
+      "safeAreaChanged",
+      updateSafeArea
+    );
 
-    return () => window.clearInterval(interval);
+    telegram.onEvent?.(
+      "contentSafeAreaChanged",
+      updateSafeArea
+    );
+
+    telegram.onEvent?.(
+      "viewportChanged",
+      updateSafeArea
+    );
+
+    return () => {
+      telegram.offEvent?.(
+        "safeAreaChanged",
+        updateSafeArea
+      );
+
+      telegram.offEvent?.(
+        "contentSafeAreaChanged",
+        updateSafeArea
+      );
+
+      telegram.offEvent?.(
+        "viewportChanged",
+        updateSafeArea
+      );
+    };
   }, []);
+
+  // Telegram Authentication
 
   useEffect(() => {
     let cancelled = false;
@@ -231,7 +229,9 @@ function App() {
       } catch (err) {
         if (!cancelled) {
           setError(
-            err instanceof Error ? err.message : "Something went wrong."
+            err instanceof Error
+              ? err.message
+              : "Something went wrong."
           );
         }
       } finally {
@@ -248,6 +248,8 @@ function App() {
     };
   }, []);
 
+  // Referral System
+
   const referralLink = user
     ? `https://t.me/xmas_secret_bot?startapp=ref_${user.referralCode}`
     : "";
@@ -261,22 +263,35 @@ function App() {
     }
   };
 
+  // Loading Screen
+
   if (loading) {
     return (
       <main className="app">
         <div className="content">
           <div
             className="panel"
-            style={{ textAlign: "center", padding: 32 }}
+            style={{
+              textAlign: "center",
+              padding: 32,
+            }}
           >
-            <div className="eyebrow">XMAS SECRET</div>
+            <div className="eyebrow">
+              XMAS SECRET
+            </div>
+
             <h2>Opening your secret...</h2>
-            <p>Connecting to your Telegram profile.</p>
+
+            <p>
+              Connecting to your Telegram profile.
+            </p>
           </div>
         </div>
       </main>
     );
   }
+
+  // Error Screen
 
   if (error || !user) {
     return (
@@ -284,11 +299,20 @@ function App() {
         <div className="content">
           <div
             className="panel"
-            style={{ textAlign: "center", padding: 32 }}
+            style={{
+              textAlign: "center",
+              padding: 32,
+            }}
           >
-            <div className="eyebrow">XMAS SECRET</div>
+            <div className="eyebrow">
+              XMAS SECRET
+            </div>
+
             <h2>Unable to open your profile</h2>
-            <p>{error || "User profile not available."}</p>
+
+            <p>
+              {error || "User profile not available."}
+            </p>
 
             <Button
               className="primary-button"
@@ -305,10 +329,16 @@ function App() {
     );
   }
 
+  // User Profile
+
   const displayName =
-    [user.firstName, user.lastName].filter(Boolean).join(" ") ||
+    [user.firstName, user.lastName]
+      .filter(Boolean)
+      .join(" ") ||
     user.username ||
     "Christmas Player";
+
+  // Achievements
 
   const unlockedCodes = new Set(
     user.badges.map((badge) => badge.code)
@@ -326,15 +356,33 @@ function App() {
         unlockedCodes.has(badge.code)
     ) || badges.find((badge) => badge.unlocked);
 
+  const unlockedAchievements = badges.filter(
+    (badge) => badge.unlocked
+  ).length;
+
+  // Referral Milestones
+
   const nextMilestone =
     user.referrals < 1
-      ? { title: "First Friend", target: 1 }
+      ? {
+          title: "First Friend",
+          target: 1,
+        }
       : user.referrals < 10
-        ? { title: "Snow Recruiter", target: 10 }
+        ? {
+            title: "Snow Recruiter",
+            target: 10,
+          }
         : user.referrals < 100
-          ? { title: "Christmas Ambassador", target: 100 }
+          ? {
+              title: "Christmas Ambassador",
+              target: 100,
+            }
           : user.referrals < 1000
-            ? { title: "Christmas Legend", target: 1000 }
+            ? {
+                title: "Christmas Legend",
+                target: 1000,
+              }
             : null;
 
   const progress = nextMilestone
@@ -344,82 +392,24 @@ function App() {
       )
     : 100;
 
+  // Application Layout
+
   return (
     <main className="app">
       <div className="content">
+
+        {/* Home */}
+
         {tab === "home" && (
-          <section className="page">
-            <div className="hero">
-              <div className="hero-glow" />
-
-              <span className="eyebrow">A CHRISTMAS MYSTERY</span>
-
-              <h1>
-                Something
-                <br />
-                <span>is coming.</span>
-              </h1>
-
-              <p className="hero-description">
-                A new Christmas experience is about to begin.
-                Become part of the story.
-              </p>
-
-              <div className="countdown">
-                <span className="countdown-label">
-                  PRE-SEASON BEGINS IN
-                </span>
-                <strong>{timeLeft}</strong>
-              </div>
-
-              <div className="hero-bottom">
-                <span>DECEMBER 11, 2026</span>
-                <span className="live-dot">● PRE-SEASON</span>
-              </div>
-            </div>
-
-            <div className="section-heading">
-              <div>
-                <span className="eyebrow">YOUR JOURNEY</span>
-                <h2>Welcome, {user.firstName || "traveller"}</h2>
-              </div>
-
-              <span className="small-id">{user.secretId}</span>
-            </div>
-
-            <div className="stats-grid">
-              <StatCard
-                label="XMAS SCORE"
-                value={user.score.toString()}
-                icon="✧"
-              />
-
-              <StatCard
-                label="REFERRALS"
-                value={user.referrals.toString()}
-                icon="↗"
-              />
-
-              <StatCard
-                label="BADGES"
-                value={badges.filter((badge) => badge.unlocked).length.toString()}
-                icon="♛"
-              />
-            </div>
-
-            <div className="panel announcement">
-              <div className="announcement-icon">✉</div>
-
-              <div>
-                <span className="eyebrow">LATEST NEWS</span>
-                <h3>The invitation has arrived</h3>
-                <p>
-                  Prepare yourself. The first chapter is almost here.
-                </p>
-              </div>
-            </div>
-          </section>
+          <HomePage
+            score={user.score}
+            referrals={user.referrals}
+            achievements={unlockedAchievements}
+            onOpenProfile={() => setTab("profile")}
+          />
         )}
+
+        {/* Profile */}
 
         {tab === "profile" && (
           <ProfilePage
@@ -434,6 +424,8 @@ function App() {
           />
         )}
 
+        {/* Ranking */}
+
         {tab === "ranking" && (
           <section className="page">
             <PageHeading
@@ -447,7 +439,10 @@ function App() {
 
             <div className="panel your-rank">
               <div>
-                <span className="eyebrow">YOUR XMAS SCORE</span>
+                <span className="eyebrow">
+                  YOUR XMAS SCORE
+                </span>
+
                 <strong>{user.score}</strong>
               </div>
 
@@ -459,17 +454,24 @@ function App() {
 
             <div
               className="panel"
-              style={{ padding: 24, textAlign: "center" }}
+              style={{
+                padding: 24,
+                textAlign: "center",
+              }}
             >
               <h3>The leaderboard is coming</h3>
+
               <p>
-                Your profile is connected. Global rankings will appear here
-                once the ranking system is enabled.
+                Your profile is connected. Global rankings
+                will appear here once the ranking system
+                is enabled.
               </p>
             </div>
           </section>
         )}
       </div>
+
+      {/* Bottom Navigation */}
 
       <XNavigation
         activeTab={tab}
@@ -477,24 +479,6 @@ function App() {
         photoUrl={user.photoUrl}
       />
     </main>
-  );
-}
-
-function StatCard({
-  label,
-  value,
-  icon,
-}: {
-  label: string;
-  value: string;
-  icon?: string;
-}) {
-  return (
-    <div className="panel stat-card">
-      {icon && <span className="stat-icon">{icon}</span>}
-      <strong>{value}</strong>
-      <span>{label}</span>
-    </div>
   );
 }
 
@@ -507,7 +491,10 @@ function PageHeading({
 }) {
   return (
     <div className="page-heading">
-      <span className="eyebrow">{eyebrow}</span>
+      <span className="eyebrow">
+        {eyebrow}
+      </span>
+
       <h1>{title}</h1>
     </div>
   );
