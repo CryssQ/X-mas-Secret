@@ -617,3 +617,57 @@
         animation: none;
     }
 }
+
+/* Brand integration */
+.xr-heading {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.xr-heading>div {
+    min-width: 0;
+}
+
+.xr-heading p {
+    margin-top: 5px;
+}
+
+.xr-avatar.x-asset {
+    display: inline-flex;
+    border-radius: 50%;
+}
+
+.xr-podium-name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+.xr-podium-name>span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.xr-podium-name>.xa-achievement {
+    flex-shrink: 0;
+}
+
+.xr-your-name {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.xr-podium-block {
+    border: 1px solid var(--xr-border);
+    border-top-color: var(--medal);
+}
+
+.xr-podium-player--1 .xr-podium-block {
+    background: linear-gradient(180deg, #3b3827, #192820);
+}

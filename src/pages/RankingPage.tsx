@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { XIcon } from "../components/icons";
+import { XAsset, XAchievement } from "../components/assets";
+import { ASSETS } from "../config/assets";
 import "./RankingPage.css";
 
 type RankingMode = "global" | "referrals";
@@ -102,32 +104,14 @@ function RankingAvatar({
   photoUrl: string | null;
   size?: number;
 }) {
-  const [failedUrl, setFailedUrl] =
-    useState<string | null>(null);
-
   return (
-    <div
+    <XAsset
+      src={photoUrl || ASSETS.placeholders.avatar}
+      fallback={ASSETS.placeholders.avatar}
+      size={size}
       className="xr-avatar"
-      style={{
-        width: size,
-        height: size,
-      }}
-    >
-      {photoUrl && failedUrl !== photoUrl ? (
-        <img
-          src={photoUrl}
-          alt=""
-          draggable={false}
-          loading="lazy"
-          onError={() => setFailedUrl(photoUrl)}
-        />
-      ) : (
-        <XIcon
-          name="user"
-          size={Math.round(size * 0.45)}
-        />
-      )}
-    </div>
+      fit={photoUrl ? "cover" : "contain"}
+    />
   );
 }
 
@@ -145,7 +129,7 @@ function PodiumPlayer({
       className={`xr-podium-player xr-podium-player--${position}`}
     >
       <div className="xr-podium-crown">
-        {position === 1 && (
+        {position === 1 && entry && (
           <XIcon name="crown" size={23} />
         )}
       </div>
@@ -162,7 +146,10 @@ function PodiumPlayer({
       </div>
 
       <span className="xr-podium-name">
-        {entry ? getDisplayName(entry) : "Available"}
+        <span>{entry ? getDisplayName(entry) : "Available"}</span>
+        {entry?.badgeCode && (
+          <XAchievement code={entry.badgeCode} size={18} />
+        )}
       </span>
 
       <strong className="xr-podium-score">
@@ -207,7 +194,7 @@ function RankingRow({
               title={entry.badgeTitle ?? "Achievement"}
               aria-label={entry.badgeTitle ?? "Achievement"}
             >
-              <XIcon name="award" size={15} />
+              <XAchievement code={entry.badgeCode} size={20} />
             </span>
           )}
         </div>
@@ -217,7 +204,7 @@ function RankingRow({
             ? "You"
             : entry.username
               ? `@${entry.username}`
-              : entry.secretId}
+              : "Participant"}
         </small>
       </div>
 
@@ -380,8 +367,11 @@ export default function RankingPage({
   return (
     <section className="xr-page">
       <header className="xr-heading">
-        <h1>Ranking</h1>
-        <p>Pre-season 2026</p>
+        <div>
+          <h1>Ranking</h1>
+          <p>Pre-season 2026</p>
+        </div>
+        <XAsset src={ASSETS.brand.symbol} size={36} alt="Xmas Secret" />
       </header>
 
       <div
@@ -494,7 +484,12 @@ export default function RankingPage({
                 />
 
                 <div className="xr-your-info">
-                  <strong>You</strong>
+                  <strong className="xr-your-name">
+                    You
+                    {me.badgeCode && (
+                      <XAchievement code={me.badgeCode} size={20} />
+                    )}
+                  </strong>
                   <span>Pre-season 2026</span>
                 </div>
 
