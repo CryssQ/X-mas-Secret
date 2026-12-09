@@ -655,3 +655,45 @@
     min-height: 60px;
     padding: 10px 12px;
 }
+
+/* Fix circular avatars */
+
+.xr-avatar.x-asset {
+    flex: 0 0 auto;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.xr-avatar.x-asset img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+/* Podium avatar frame */
+
+.xr-podium-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 auto;
+
+    width: 68px;
+    height: 68px;
+    aspect-ratio: 1 / 1;
+
+    padding: 3px;
+    box-sizing: border-box;
+    border-radius: 50%;
+}
+
+/* First place */
+
+.xr-podium-player--1 .xr-podium-avatar {
+    width: 86px;
+    height: 86px;
+}
