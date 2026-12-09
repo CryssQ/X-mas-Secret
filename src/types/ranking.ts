@@ -2,10 +2,8 @@ export type RankingMode = "global" | "referrals";
 
 export type RankingEntry = {
   rank: number;
-  secretId: string;
-  username: string | null;
+  publicId: string;
   firstName: string | null;
-  lastName: string | null;
   photoUrl: string | null;
   score: number;
   referrals: number;

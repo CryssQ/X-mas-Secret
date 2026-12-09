@@ -341,7 +341,7 @@ export default function ProfilePage({
             <XSwitch checked={user.isPublic} disabled={settingsBusy} aria-label="Public profile" onChange={isPublic => void onSaveSettings({ isPublic })} />
           </div>
         </div>
-        <p className="xp-settings-note">Public profiles display your name, username, avatar and score in rankings. Only enable this if you want others to see them.</p>
+        <p className="xp-settings-note">Public profiles display your first name, avatar, active achievement, score and referral count in rankings. Only enable this if you want others to see them.</p>
         {settingsError && <p role="alert" className="xp-settings-error">{settingsError}</p>}
       </section>
 

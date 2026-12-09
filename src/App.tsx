@@ -10,6 +10,7 @@ import XNavigation, {
   type NavigationTab,
 } from "./components/navigation/XNavigation";
 
+import { XSheet, XButton } from "./components/ui";
 import { XAsset } from "./components/assets";
 
 import { ASSETS } from "./config/assets";
@@ -86,6 +87,34 @@ function App() {
   function applySettings(settings: ProfileSettings) {
     setUser(previous => previous ? { ...previous, selectedBadge: settings.selectedBadge, isPublic: settings.isPublic } : previous);
     setGlobalRank(settings.globalRank);
+  }
+
+  const [rankingPrompt, setRankingPrompt] = useState(false);
+  const [joiningRanking, setJoiningRanking] = useState(false);
+  const [joinError, setJoinError] = useState("");
+  const promptKey = user ? `xs:ranking-choice:v1:${user.secretId}` : null;
+  const publicProfile = user?.isPublic;
+  useEffect(() => {
+    if (!promptKey || publicProfile !== false) return;
+    try { if (localStorage.getItem(promptKey)) return; } catch { /* Storage unavailable */ }
+    setRankingPrompt(true);
+  }, [promptKey, publicProfile]);
+  function dismissRankingPrompt() {
+    if (joiningRanking) return;
+    try { if (promptKey) localStorage.setItem(promptKey, "seen"); } catch { /* Storage unavailable */ }
+    setRankingPrompt(false);
+  }
+  async function joinRanking() {
+    if (joiningRanking) return;
+    setJoiningRanking(true);
+    setJoinError("");
+    try {
+      applySettings(await requestSettings({ isPublic: true }));
+      try { if (promptKey) localStorage.setItem(promptKey, "seen"); } catch { /* Storage unavailable */ }
+      setRankingPrompt(false);
+      setTab("ranking");
+    } catch (err) { setJoinError(err instanceof Error ? err.message : "Could not join ranking."); }
+    finally { setJoiningRanking(false); }
   }
 
   const authenticated = Boolean(user);
@@ -428,6 +457,15 @@ function App() {
 
       </div>
 
+      <XSheet open={rankingPrompt} onClose={dismissRankingPrompt} title="Join the ranking">
+        <div style={{ display: "grid", gap: 12 }}>
+          <p>Discover your global position. Your first name, avatar, active achievement, score and referral count will be visible to other participants.</p>
+          <p>You can stay private and change your choice anytime in Profile.</p>
+          {joinError && <p role="alert">{joinError}</p>}
+          <XButton fullWidth loading={joiningRanking} onClick={() => void joinRanking()}>Join ranking</XButton>
+          <XButton fullWidth variant="secondary" disabled={joiningRanking} onClick={dismissRankingPrompt}>Stay private</XButton>
+        </div>
+      </XSheet>
       <XNavigation
         activeTab={tab}
         onTabChange={(next) => { if (!settingsBusy) setTab(next); }}

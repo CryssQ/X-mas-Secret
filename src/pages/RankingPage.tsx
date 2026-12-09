@@ -12,13 +12,7 @@ type RankingPageProps = {
 const numberFormatter = new Intl.NumberFormat("en-US");
 
 function getDisplayName(entry: RankingEntry) {
-  return (
-    [entry.firstName, entry.lastName]
-      .filter(Boolean)
-      .join(" ") ||
-    entry.username ||
-    "Christmas Player"
-  );
+  return entry.firstName || "Christmas Player";
 }
 
 function getValue(
@@ -171,9 +165,7 @@ function RankingRow({
         <small>
           {entry.isMe
             ? "You"
-            : entry.username
-              ? `@${entry.username}`
-              : "Participant"}
+            : "Participant"}
         </small>
       </div>
 
@@ -272,13 +264,13 @@ export default function RankingPage({
         setEntries((previous) => {
           const unique = new Map(
             previous.map((entry) => [
-              entry.secretId,
+              entry.publicId,
               entry,
             ])
           );
 
           for (const entry of data.entries) {
-            unique.set(entry.secretId, entry);
+            unique.set(entry.publicId, entry);
           }
 
           return Array.from(unique.values()).sort(
@@ -449,7 +441,7 @@ export default function RankingPage({
               <div className="xr-leaderboard">
                 {leaderboard.map((entry) => (
                   <RankingRow
-                    key={entry.secretId}
+                    key={entry.publicId}
                     entry={entry}
                     mode={mode}
                   />

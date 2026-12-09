@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 
 import type {
   VercelRequest,
@@ -55,10 +56,7 @@ export default async function handler(
       WITH participants AS (
         SELECT
           u.telegram_id,
-          u.secret_id,
-          u.username,
           u.first_name,
-          u.last_name,
           u.photo_url,
           u.score,
           u.created_at,
@@ -119,10 +117,8 @@ export default async function handler(
             SELECT json_agg(
               json_build_object(
                 'rank', p.rank,
-                'secretId', p.secret_id,
-                'username', p.username,
+                'internalId', p.telegram_id,
                 'firstName', p.first_name,
-                'lastName', p.last_name,
                 'photoUrl', p.photo_url,
                 'score', p.score,
                 'referrals', p.referrals,
@@ -147,10 +143,8 @@ export default async function handler(
         (
           SELECT json_build_object(
             'rank', rank,
-            'secretId', secret_id,
-            'username', username,
+            'internalId', telegram_id,
             'firstName', first_name,
-            'lastName', last_name,
             'photoUrl', photo_url,
             'score', score,
             'referrals', referrals,
@@ -167,6 +161,11 @@ export default async function handler(
     const data = result[0];
     const total = Number(data.total);
 
+    const publicEntry = ({ internalId, ...entry }: { internalId: string; [key: string]: unknown }) => ({
+      ...entry,
+      publicId: createHmac("sha256", process.env.TELEGRAM_BOT_TOKEN!).update(`ranking:v1:${internalId}`).digest("hex"),
+    });
+
     return res.status(200).json({
       success: true,
       mode,
@@ -175,8 +174,8 @@ export default async function handler(
       total,
       totalPages: Math.ceil(total / limit),
       hasMore: page * limit < total,
-      entries: data.entries,
-      me: data.me,
+      entries: data.entries.map(publicEntry),
+      me: data.me ? publicEntry(data.me) : null,
     });
   } catch (error) {
     console.error("Ranking error:", error);
