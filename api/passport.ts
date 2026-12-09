@@ -9,6 +9,27 @@ export default async function handler(req: VercelRequest,res: VercelResponse){
   res.setHeader('Allow','GET, POST');
   try{
     if(req.method==='GET'){
+      if(req.query.avatar==='1'){
+        const auth=req.headers.authorization;
+        const user=auth?.startsWith('tma ')?verifyTelegramInitData(auth.slice(4)):null;
+        if(!user)return res.status(401).end();
+        const botToken=process.env.TELEGRAM_BOT_TOKEN;
+        if(!botToken)return res.status(503).end();
+        const base=`https://api.telegram.org/bot${botToken}`;
+        const photos=await fetch(`${base}/getUserProfilePhotos?user_id=${encodeURIComponent(user.id)}&limit=1`,{signal:AbortSignal.timeout(8000)}).then(r=>r.json());
+        const sizes=photos.result?.photos?.[0];
+        if(!photos.ok||!Array.isArray(sizes)||!sizes.length)return res.status(404).end();
+        const id=sizes[sizes.length-1].file_id;
+        const file=await fetch(`${base}/getFile?file_id=${encodeURIComponent(id)}`,{signal:AbortSignal.timeout(8000)}).then(r=>r.json());
+        const path=file.result?.file_path;
+        if(!file.ok||typeof path!=='string'||!/^photos\/[a-zA-Z0-9_.-]+$/.test(path))return res.status(404).end();
+        const image=await fetch(`https://api.telegram.org/file/bot${botToken}/${path}`,{signal:AbortSignal.timeout(8000)});
+        if(!image.ok)return res.status(502).end();
+        const bytes=Buffer.from(await image.arrayBuffer());
+        if(bytes.length>2000000||bytes.length<3||bytes[0]!==255||bytes[1]!==216||bytes[2]!==255)return res.status(415).end();
+        res.setHeader('Content-Type','image/jpeg');
+        return res.status(200).send(bytes);
+      }
       if(req.query.meta==='1'){
         const auth=req.headers.authorization;
         const user=auth?.startsWith('tma ')?verifyTelegramInitData(auth.slice(4)):null;
