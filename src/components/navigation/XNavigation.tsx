@@ -1,8 +1,17 @@
 
 import { useEffect, useState } from "react";
+
+import {
+  XIcon,
+  type XIconName,
+} from "../icons";
+
 import "./XNavigation.css";
 
-export type NavigationTab = "home" | "profile" | "ranking";
+export type NavigationTab =
+  | "home"
+  | "profile"
+  | "ranking";
 
 type XNavigationProps = {
   activeTab: NavigationTab;
@@ -10,70 +19,37 @@ type XNavigationProps = {
   photoUrl?: string | null;
 };
 
-const navigationItems: {
+type NavigationItem = {
   id: NavigationTab;
   label: string;
-}[] = [
-  { id: "home", label: "Home" },
-  { id: "profile", label: "Profile" },
-  { id: "ranking", label: "Ranking" },
+  icon: XIconName;
+};
+
+const navigationItems: NavigationItem[] = [
+  {
+    id: "home",
+    label: "Home",
+    icon: "home",
+  },
+  {
+    id: "profile",
+    label: "Profile",
+    icon: "user",
+  },
+  {
+    id: "ranking",
+    label: "Ranking",
+    icon: "trophy",
+  },
 ];
-
-function NavigationIcon({
-  tab,
-  active,
-}: {
-  tab: NavigationTab;
-  active: boolean;
-}) {
-  const commonProps = {
-    width: 24,
-    height: 24,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: active ? 2 : 1.7,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    "aria-hidden": true as const,
-  };
-
-  switch (tab) {
-    case "home":
-      return (
-        <svg {...commonProps}>
-          <path d="M3 10.5 12 3l9 7.5" />
-          <path d="M5.5 9v11h13V9" />
-          <path d="M10 20v-6h4v6" />
-        </svg>
-      );
-
-    case "profile":
-      return (
-        <svg {...commonProps}>
-          <circle cx="12" cy="8" r="4" />
-          <path d="M4.5 21v-1a7.5 7.5 0 0 1 15 0v1" />
-        </svg>
-      );
-
-    case "ranking":
-      return (
-        <svg {...commonProps}>
-          <path d="M7 4h10v6a5 5 0 0 1-10 0V4Z" />
-          <path d="M7 6H3v2a4 4 0 0 0 4 4" />
-          <path d="M17 6h4v2a4 4 0 0 1-4 4" />
-          <path d="M12 15v5M8 21h8" />
-        </svg>
-      );
-  }
-}
 
 export default function XNavigation({
   activeTab,
   onTabChange,
   photoUrl,
 }: XNavigationProps) {
-  const [avatarFailed, setAvatarFailed] = useState(false);
+  const [avatarFailed, setAvatarFailed] =
+    useState(false);
 
   useEffect(() => {
     setAvatarFailed(false);
@@ -86,7 +62,7 @@ export default function XNavigation({
     )
   );
 
-  const handleTabChange = (tab: NavigationTab) => {
+  function handleTabChange(tab: NavigationTab) {
     if (tab === activeTab) return;
 
     onTabChange(tab);
@@ -95,7 +71,7 @@ export default function XNavigation({
       top: 0,
       behavior: "instant",
     });
-  };
+  }
 
   return (
     <nav
@@ -105,7 +81,8 @@ export default function XNavigation({
       <div
         className="x-navigation__indicator"
         style={{
-          transform: `translateX(${activeIndex * 100}%)`,
+          transform:
+            `translateX(${activeIndex * 100}%)`,
         }}
         aria-hidden="true"
       />
@@ -120,8 +97,12 @@ export default function XNavigation({
             className={`x-navigation__item ${
               active ? "is-active" : ""
             }`}
-            onClick={() => handleTabChange(item.id)}
-            aria-current={active ? "page" : undefined}
+            onClick={() =>
+              handleTabChange(item.id)
+            }
+            aria-current={
+              active ? "page" : undefined
+            }
             aria-label={item.label}
           >
             <span className="x-navigation__icon">
@@ -133,11 +114,14 @@ export default function XNavigation({
                   src={photoUrl}
                   alt=""
                   draggable={false}
-                  onError={() => setAvatarFailed(true)}
+                  onError={() =>
+                    setAvatarFailed(true)
+                  }
                 />
               ) : (
-                <NavigationIcon
-                  tab={item.id}
+                <XIcon
+                  name={item.icon}
+                  size={24}
                   active={active}
                 />
               )}

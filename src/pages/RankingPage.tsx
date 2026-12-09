@@ -1,5 +1,5 @@
-
 import { useEffect, useState } from "react";
+import { XIcon } from "../components/icons";
 import "./RankingPage.css";
 
 type RankingMode = "global" | "referrals";
@@ -95,62 +95,6 @@ async function fetchRanking(
   return data;
 }
 
-function RankingIcon({
-  name,
-  size = 24,
-}: {
-  name: "user" | "crown" | "trophy" | "shield" | "award";
-  size?: number;
-}) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {name === "user" && (
-        <>
-          <circle cx="12" cy="8" r="4" />
-          <path d="M4 21v-1a8 8 0 0 1 16 0v1" />
-        </>
-      )}
-
-      {name === "crown" && (
-        <>
-          <path d="M3 6l5 5 4-7 4 7 5-5-2 13H5L3 6z" />
-          <path d="M5 16h14" />
-        </>
-      )}
-
-      {name === "trophy" && (
-        <>
-          <path d="M7 3h10v7a5 5 0 0 1-10 0V3z" />
-          <path d="M7 5H3v3a4 4 0 0 0 4 4" />
-          <path d="M17 5h4v3a4 4 0 0 1-4 4" />
-          <path d="M12 15v5M8 21h8" />
-        </>
-      )}
-
-      {name === "shield" && (
-        <path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3z" />
-      )}
-
-      {name === "award" && (
-        <>
-          <circle cx="12" cy="9" r="6" />
-          <path d="M8 14l-2 8 6-3 6 3-2-8" />
-        </>
-      )}
-    </svg>
-  );
-}
-
 function RankingAvatar({
   photoUrl,
   size = 40,
@@ -178,7 +122,7 @@ function RankingAvatar({
           onError={() => setFailedUrl(photoUrl)}
         />
       ) : (
-        <RankingIcon
+        <XIcon
           name="user"
           size={Math.round(size * 0.45)}
         />
@@ -202,7 +146,7 @@ function PodiumPlayer({
     >
       <div className="xr-podium-crown">
         {position === 1 && (
-          <RankingIcon name="crown" size={23} />
+          <XIcon name="crown" size={23} />
         )}
       </div>
 
@@ -263,7 +207,7 @@ function RankingRow({
               title={entry.badgeTitle ?? "Achievement"}
               aria-label={entry.badgeTitle ?? "Achievement"}
             >
-              <RankingIcon name="award" size={15} />
+              <XIcon name="award" size={15} />
             </span>
           )}
         </div>
@@ -485,7 +429,7 @@ export default function RankingPage({
         </div>
       ) : error ? (
         <div className="xr-empty">
-          <RankingIcon name="trophy" size={38} />
+          <XIcon name="trophy" size={38} />
 
           <h2>Ranking unavailable</h2>
 
@@ -529,7 +473,7 @@ export default function RankingPage({
             </div>
           ) : (
             <div className="xr-empty">
-              <RankingIcon name="trophy" size={40} />
+              <XIcon name="trophy" size={40} />
               <h2>The season begins</h2>
               <p>No public participants yet.</p>
             </div>
@@ -562,7 +506,7 @@ export default function RankingPage({
               </div>
             ) : (
               <div className="xr-hidden-profile">
-                <RankingIcon name="shield" size={25} />
+                <XIcon name="shield" size={25} />
 
                 <div>
                   <strong>

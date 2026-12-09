@@ -1,6 +1,10 @@
 
 import { useState } from "react";
-import type { ReactNode } from "react";
+import {
+  XIcon,
+  type XIconName,
+} from "../components/icons";
+
 import "./ProfilePage.css";
 
 type UserBadge = {
@@ -52,150 +56,8 @@ type ProfilePageProps = {
   onCopyReferral: () => void;
 };
 
-type IconName =
-  | "identity"
-  | "score"
-  | "users"
-  | "trophy"
-  | "snow"
-  | "gift"
-  | "star"
-  | "crown"
-  | "sun"
-  | "lock"
-  | "copy"
-  | "shield"
-  | "user"
-  | "award"
-  | "check"
-  | "close";
-
-function ProfileIcon({
-  name,
-  size = 22,
-}: {
-  name: IconName;
-  size?: number;
-}) {
-  const paths: Record<IconName, ReactNode> = {
-    identity: (
-      <>
-        <rect x="3" y="5" width="18" height="14" rx="3" />
-        <circle cx="8" cy="10" r="2" />
-        <path d="M5 15c0-3 6-3 6 0M14 9h4M14 13h4" />
-      </>
-    ),
-
-    score: (
-      <path d="M12 2l2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8L12 2z" />
-    ),
-
-    users: (
-      <>
-        <circle cx="9" cy="8" r="3" />
-        <path d="M3 20v-2a6 6 0 0112 0v2" />
-        <path d="M16 5a3 3 0 010 6M17 14a5 5 0 014 5" />
-      </>
-    ),
-
-    trophy: (
-      <>
-        <path d="M7 3h10v7a5 5 0 01-10 0V3z" />
-        <path d="M7 5H3v3a4 4 0 004 4M17 5h4v3a4 4 0 01-4 4M12 15v5M8 21h8" />
-      </>
-    ),
-
-    snow: (
-      <>
-        <path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7" />
-        <path d="M8 4l4 4 4-4M8 20l4-4 4 4" />
-      </>
-    ),
-
-    gift: (
-      <>
-        <rect x="4" y="10" width="16" height="11" rx="2" />
-        <rect x="3" y="6" width="18" height="4" rx="1" />
-        <path d="M12 6v15" />
-        <path d="M12 6C5 6 5 0 9 2c2 1 3 4 3 4z" />
-        <path d="M12 6c7 0 7-6 3-4-2 1-3 4-3 4z" />
-      </>
-    ),
-
-    star: (
-      <path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1L12 2z" />
-    ),
-
-    crown: (
-      <>
-        <path d="M3 6l5 5 4-7 4 7 5-5-2 13H5L3 6z" />
-        <path d="M5 16h14" />
-      </>
-    ),
-
-    sun: (
-      <>
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" />
-      </>
-    ),
-
-    lock: (
-      <>
-        <rect x="5" y="10" width="14" height="11" rx="3" />
-        <path d="M8 10V7a4 4 0 018 0v3M12 14v3" />
-      </>
-    ),
-
-    copy: (
-      <>
-        <rect x="8" y="8" width="12" height="13" rx="2" />
-        <path d="M16 8V5a2 2 0 00-2-2H5a2 2 0 00-2 2v9a2 2 0 002 2h3" />
-      </>
-    ),
-
-    shield: (
-      <path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3z" />
-    ),
-
-    user: (
-      <>
-        <circle cx="12" cy="8" r="4" />
-        <path d="M4 22v-2a8 8 0 0116 0v2" />
-      </>
-    ),
-
-    award: (
-      <>
-        <circle cx="12" cy="9" r="6" />
-        <path d="M8 14l-2 8 6-3 6 3-2-8" />
-      </>
-    ),
-
-    check: <path d="M5 12l4 4L19 6" />,
-
-    close: <path d="M6 6l12 12M18 6L6 18" />,
-  };
-
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {paths[name]}
-    </svg>
-  );
-}
-
-function getAchievementIcon(code: string): IconName {
-  const icons: Record<string, IconName> = {
+function getAchievementIcon(code: string): XIconName {
+  const icons: Record<string, XIconName> = {
     first_snow: "snow",
     first_friend: "gift",
     snow_recruiter: "star",
@@ -212,19 +74,23 @@ function ProfileRow({
   label,
   value,
 }: {
-  icon: IconName;
+  icon: XIconName;
   label: string;
   value: string | number;
 }) {
   return (
     <div className="xp-row">
       <div className="xp-row-icon">
-        <ProfileIcon name={icon} size={18} />
+        <XIcon name={icon} size={18} />
       </div>
 
-      <span className="xp-row-label">{label}</span>
+      <span className="xp-row-label">
+        {label}
+      </span>
 
-      <span className="xp-row-value">{value}</span>
+      <span className="xp-row-value">
+        {value}
+      </span>
     </div>
   );
 }
@@ -281,7 +147,7 @@ export default function ProfilePage({
               onError={() => setAvatarFailed(true)}
             />
           ) : (
-            <ProfileIcon name="user" size={40} />
+            <XIcon name="user" size={40} />
           )}
         </div>
 
@@ -297,7 +163,7 @@ export default function ProfilePage({
                 setActiveAchievement(selectedAchievement)
               }
             >
-              <ProfileIcon
+              <XIcon
                 name={getAchievementIcon(
                   selectedAchievement.code
                 )}
@@ -360,7 +226,7 @@ export default function ProfilePage({
         <div className="xp-progress-card">
           <div className="xp-progress-header">
             <div className="xp-progress-icon">
-              <ProfileIcon
+              <XIcon
                 name={nextMilestone ? "award" : "check"}
                 size={26}
               />
@@ -439,7 +305,7 @@ export default function ProfilePage({
               }
             >
               <div className="xp-achievement-icon">
-                <ProfileIcon
+                <XIcon
                   name={getAchievementIcon(
                     achievement.code
                   )}
@@ -448,7 +314,7 @@ export default function ProfilePage({
 
                 {!achievement.unlocked && (
                   <span className="xp-achievement-lock">
-                    <ProfileIcon name="lock" size={11} />
+                    <XIcon name="lock" size={11} />
                   </span>
                 )}
               </div>
@@ -486,7 +352,7 @@ export default function ProfilePage({
             className="xp-primary-button"
             onClick={onCopyReferral}
           >
-            <ProfileIcon name="copy" size={18} />
+            <XIcon name="copy" size={18} />
             Copy invitation
           </button>
         </div>
@@ -500,7 +366,7 @@ export default function ProfilePage({
         <div className="xp-group">
           <div className="xp-row">
             <div className="xp-row-icon">
-              <ProfileIcon name="shield" size={18} />
+              <XIcon name="shield" size={18} />
             </div>
 
             <div className="xp-privacy-info">
@@ -542,7 +408,7 @@ export default function ProfilePage({
               aria-label="Close achievement"
               onClick={() => setActiveAchievement(null)}
             >
-              <ProfileIcon name="close" size={20} />
+              <XIcon name="close" size={20} />
             </button>
 
             <div
@@ -552,7 +418,7 @@ export default function ProfilePage({
                   : ""
               }`}
             >
-              <ProfileIcon
+              <XIcon
                 name={getAchievementIcon(
                   activeAchievement.code
                 )}
@@ -569,7 +435,7 @@ export default function ProfilePage({
                   : ""
               }`}
             >
-              <ProfileIcon
+              <XIcon
                 name={
                   activeAchievement.unlocked
                     ? "check"
