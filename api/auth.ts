@@ -1,15 +1,23 @@
 
-import type { VercelRequest, VercelResponse } from "@vercel/node";
+import type {
+  VercelRequest,
+  VercelResponse,
+} from "@vercel/node";
+
 import { randomBytes } from "node:crypto";
+
 import { sql } from "./_lib/db.js";
 import { verifyTelegramInitData } from "./_lib/telegram.js";
+import { recalculateUserScore } from "./_lib/score.js";
 
 export default async function handler(
   req: VercelRequest,
   res: VercelResponse
 ) {
   if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
+    return res.status(405).json({
+      error: "Method not allowed",
+    });
   }
 
   const authorization = req.headers.authorization;
@@ -70,26 +78,31 @@ export default async function handler(
       `;
 
       if (created.length > 0) {
-        // Every new Pre-Season participant receives Early Bird.
         await sql`
-          INSERT INTO user_badges (user_id, badge_code)
-          VALUES (${telegramUser.id}, 'early_bird')
+          INSERT INTO user_badges (
+            user_id,
+            badge_code
+          )
+          VALUES (
+            ${telegramUser.id},
+            'early_bird'
+          )
           ON CONFLICT DO NOTHING
         `;
 
-        // Read the referral code from Telegram's verified start_param.
         const startParam = telegramUser.startParam ?? "";
-        const incomingReferralCode = startParam.startsWith("ref_")
-          ? startParam.slice(4)
-          : "";
 
-        // Referral codes are 18 hexadecimal characters.
-        const isValidReferralCode = /^[a-f0-9]{18}$/i.test(
-          incomingReferralCode
-        );
+        const incomingReferralCode =
+          startParam.startsWith("ref_")
+            ? startParam.slice(4)
+            : "";
+
+        const isValidReferralCode =
+          /^[a-f0-9]{18}$/i.test(
+            incomingReferralCode
+          );
 
         if (isValidReferralCode) {
-          // Find the inviter. A user cannot invite themselves.
           const inviters = await sql`
             SELECT telegram_id
             FROM users
@@ -99,20 +112,35 @@ export default async function handler(
           `;
 
           if (inviters.length > 0) {
-            const inviterId = inviters[0].telegram_id;
+            const inviterId = String(
+              inviters[0].telegram_id
+            );
 
-            // Each new user can be attributed only once.
             const referralCreated = await sql`
-              INSERT INTO referrals (inviter_id, invitee_id)
-              VALUES (${inviterId}, ${telegramUser.id})
+              INSERT INTO referrals (
+                inviter_id,
+                invitee_id
+              )
+              VALUES (
+                ${inviterId},
+                ${telegramUser.id}
+              )
               ON CONFLICT (invitee_id) DO NOTHING
               RETURNING id
             `;
 
             if (referralCreated.length > 0) {
-              // Award every referral milestone the inviter has reached.
-              const milestones = await sql`
-                INSERT INTO user_badges (user_id, badge_code)
+              await sql`
+                UPDATE users
+                SET referred_by = ${inviterId}
+                WHERE telegram_id = ${telegramUser.id}
+              `;
+
+              await sql`
+                INSERT INTO user_badges (
+                  user_id,
+                  badge_code
+                )
                 SELECT
                   ${inviterId},
                   milestone.badge_code
@@ -122,25 +150,23 @@ export default async function handler(
                     ('snow_recruiter', 10),
                     ('christmas_ambassador', 100),
                     ('christmas_legend', 1000)
-                ) AS milestone(badge_code, required_count)
+                ) AS milestone(
+                  badge_code,
+                  required_count
+                )
                 WHERE (
                   SELECT COUNT(*)
                   FROM referrals
                   WHERE inviter_id = ${inviterId}
                 ) >= milestone.required_count
                 ON CONFLICT DO NOTHING
-                RETURNING badge_code
               `;
 
-              console.log(
-                `Referral registered for inviter ${inviterId}. New badges:`,
-                milestones.map((badge) => badge.badge_code)
-              );
+              await recalculateUserScore(inviterId);
             }
           }
         }
       } else {
-        // Another request may have registered this user simultaneously.
         isNewUser = false;
       }
     }
@@ -155,6 +181,10 @@ export default async function handler(
         last_active_at = NOW()
       WHERE telegram_id = ${telegramUser.id}
     `;
+
+    await recalculateUserScore(
+      String(telegramUser.id)
+    );
 
     const profiles = await sql`
       SELECT
@@ -188,7 +218,8 @@ export default async function handler(
               )
             )
             FROM user_badges ub
-            JOIN badges b ON b.code = ub.badge_code
+            JOIN badges b
+              ON b.code = ub.badge_code
             WHERE ub.user_id = u.telegram_id
           ),
           '[]'::json
@@ -210,6 +241,7 @@ export default async function handler(
     return res.status(isNewUser ? 201 : 200).json({
       success: true,
       isNewUser,
+
       user: {
         telegramId: profile.telegram_id,
         secretId: profile.secret_id,
@@ -218,11 +250,11 @@ export default async function handler(
         firstName: profile.first_name,
         lastName: profile.last_name,
         photoUrl: profile.photo_url,
-        score: profile.score,
+        score: Number(profile.score),
         selectedBadge: profile.selected_badge,
         isPublic: profile.is_public,
         createdAt: profile.created_at,
-        referrals: profile.referrals,
+        referrals: Number(profile.referrals),
         badges: profile.badges,
       },
     });
