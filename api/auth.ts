@@ -1,8 +1,8 @@
 
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { randomBytes } from "node:crypto";
-import { sql } from "./_lib/db";
-import { verifyTelegramInitData } from "./_lib/telegram";
+import { sql } from "./_lib/db.js";
+import { verifyTelegramInitData } from "./_lib/telegram.js";
 
 export default async function handler(
   req: VercelRequest,
