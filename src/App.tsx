@@ -48,6 +48,29 @@ declare global {
         };
         ready: () => void;
         expand: () => void;
+        safeAreaInset?: {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+};
+
+contentSafeAreaInset?: {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+};
+
+onEvent?: (
+  event: string,
+  callback: () => void
+) => void;
+
+offEvent?: (
+  event: string,
+  callback: () => void
+) => void;
       };
     };
   }
@@ -98,6 +121,41 @@ function App() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+  const telegram = window.Telegram?.WebApp;
+
+  if (!telegram) return;
+
+  const updateSafeArea = () => {
+    const root = document.documentElement;
+
+    const safe = telegram.safeAreaInset;
+    const content = telegram.contentSafeAreaInset;
+
+    root.style.setProperty(
+      "--app-safe-top",
+      `${(safe?.top ?? 0) + (content?.top ?? 0)}px`
+    );
+
+    root.style.setProperty(
+      "--app-safe-bottom",
+      `${(safe?.bottom ?? 0) + (content?.bottom ?? 0)}px`
+    );
+  };
+
+  updateSafeArea();
+
+  telegram.onEvent?.("safeAreaChanged", updateSafeArea);
+  telegram.onEvent?.("contentSafeAreaChanged", updateSafeArea);
+  telegram.onEvent?.("viewportChanged", updateSafeArea);
+
+  return () => {
+    telegram.offEvent?.("safeAreaChanged", updateSafeArea);
+    telegram.offEvent?.("contentSafeAreaChanged", updateSafeArea);
+    telegram.offEvent?.("viewportChanged", updateSafeArea);
+  };
+}, []);
 
   useEffect(() => {
     const target = new Date("2026-12-11T00:00:00+02:00").getTime();
@@ -288,15 +346,6 @@ function App() {
 
   return (
     <main className="app">
-      <header className="topbar">
-        <div className="brand">
-          <span className="brand-icon">✳</span>
-          <span>XMAS SECRET</span>
-        </div>
-
-        <div className="season-label">2026 EDITION</div>
-      </header>
-
       <div className="content">
         {tab === "home" && (
           <section className="page">
