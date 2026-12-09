@@ -13,18 +13,20 @@ export default async function handler(
   }
 
   const authorization = req.headers.authorization;
-  const initData = authorization?.startsWith("tma ")
-    ? authorization.slice(4)
-    : "";
+  const initData = authorization?.replace(/^tma\s+/, "");
 
-  if (!initData) {
-    return res.status(401).json({ error: "Missing Telegram initData" });
+  if (!initData || initData === authorization) {
+    return res.status(401).json({
+      error: "Missing Telegram authentication data",
+    });
   }
 
   const telegramUser = verifyTelegramInitData(initData);
 
   if (!telegramUser) {
-    return res.status(401).json({ error: "Invalid Telegram authentication" });
+    return res.status(401).json({
+      error: "Invalid Telegram authentication",
+    });
   }
 
   try {
@@ -35,10 +37,13 @@ export default async function handler(
       LIMIT 1
     `;
 
-    let isNewUser = false;
+    let isNewUser = existing.length === 0;
 
-    if (existing.length === 0) {
-      const secretId = `XS-${randomBytes(4).toString("hex").toUpperCase()}`;
+    if (isNewUser) {
+      const secretId = `XS-${randomBytes(4)
+        .toString("hex")
+        .toUpperCase()}`;
+
       const referralCode = randomBytes(9).toString("hex");
 
       const created = await sql`
@@ -64,74 +69,83 @@ export default async function handler(
         RETURNING telegram_id
       `;
 
-      isNewUser = created.length > 0;
-
-      if (isNewUser) {
+      if (created.length > 0) {
         await sql`
           INSERT INTO user_badges (user_id, badge_code)
           VALUES (${telegramUser.id}, 'early_bird')
           ON CONFLICT DO NOTHING
         `;
+      } else {
+        isNewUser = false;
       }
     }
 
     await sql`
       UPDATE users
-      SET username = ${telegramUser.username},
-          first_name = ${telegramUser.firstName},
-          last_name = ${telegramUser.lastName},
-          photo_url = ${telegramUser.photoUrl},
-          last_active_at = NOW()
+      SET
+        username = ${telegramUser.username},
+        first_name = ${telegramUser.firstName},
+        last_name = ${telegramUser.lastName},
+        photo_url = ${telegramUser.photoUrl},
+        last_active_at = NOW()
       WHERE telegram_id = ${telegramUser.id}
     `;
 
     const profiles = await sql`
       SELECT
-        telegram_id,
-        secret_id,
-        referral_code,
-        username,
-        first_name,
-        last_name,
-        photo_url,
-        score,
-        selected_badge,
-        is_public,
-        created_at
-      FROM users
-      WHERE telegram_id = ${telegramUser.id}
+        u.telegram_id,
+        u.secret_id,
+        u.referral_code,
+        u.username,
+        u.first_name,
+        u.last_name,
+        u.photo_url,
+        u.score,
+        u.selected_badge,
+        u.is_public,
+        u.created_at,
+
+        (
+          SELECT COUNT(*)::int
+          FROM referrals r
+          WHERE r.inviter_id = u.telegram_id
+        ) AS referrals,
+
+        COALESCE(
+          (
+            SELECT json_agg(
+              json_build_object(
+                'code', b.code,
+                'title', b.title,
+                'description', b.description,
+                'icon', b.icon,
+                'category', b.category
+              )
+            )
+            FROM user_badges ub
+            JOIN badges b ON b.code = ub.badge_code
+            WHERE ub.user_id = u.telegram_id
+          ),
+          '[]'::json
+        ) AS badges
+
+      FROM users u
+      WHERE u.telegram_id = ${telegramUser.id}
       LIMIT 1
     `;
 
     if (profiles.length === 0) {
-      return res.status(500).json({ error: "Could not load user profile" });
+      return res.status(404).json({
+        error: "User profile not found",
+      });
     }
-
-    const referralStats = await sql`
-      SELECT COUNT(*)::int AS referral_count
-      FROM referrals
-      WHERE inviter_id = ${telegramUser.id}
-    `;
-
-    const userBadges = await sql`
-      SELECT
-        b.code,
-        b.title,
-        b.description,
-        b.icon,
-        b.category,
-        ub.unlocked_at
-      FROM user_badges ub
-      JOIN badges b ON b.code = ub.badge_code
-      WHERE ub.user_id = ${telegramUser.id}
-      ORDER BY ub.unlocked_at ASC
-    `;
 
     const profile = profiles[0];
 
-    return res.status(200).json({
+    return res.status(isNewUser ? 201 : 200).json({
       success: true,
       isNewUser,
+
       user: {
         telegramId: profile.telegram_id,
         secretId: profile.secret_id,
@@ -140,16 +154,19 @@ export default async function handler(
         firstName: profile.first_name,
         lastName: profile.last_name,
         photoUrl: profile.photo_url,
-        score: Number(profile.score),
+        score: profile.score,
         selectedBadge: profile.selected_badge,
         isPublic: profile.is_public,
         createdAt: profile.created_at,
-        referrals: referralStats[0].referral_count,
-        badges: userBadges,
+        referrals: profile.referrals,
+        badges: profile.badges,
       },
     });
   } catch (error) {
-    console.error("Auth error:", error);
-    return res.status(500).json({ error: "Authentication failed" });
+    console.error("Authentication error:", error);
+
+    return res.status(500).json({
+      error: "Authentication failed",
+    });
   }
 }

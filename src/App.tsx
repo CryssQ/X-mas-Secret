@@ -143,11 +143,23 @@ function App() {
           },
         });
 
-        const data = await response.json();
+        const responseText = await response.text();
 
-        if (!response.ok || !data.success) {
-          throw new Error(data.error || "Telegram authentication failed.");
-        }
+let data;
+
+try {
+  data = JSON.parse(responseText);
+} catch {
+  throw new Error(
+    `Server returned an invalid response (HTTP ${response.status}). Check Vercel Logs.`
+  );
+}
+
+if (!response.ok || !data.success) {
+  throw new Error(
+    data.error || "Telegram authentication failed."
+  );
+}
 
         if (!cancelled) {
           setUser(data.user);
