@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import "./index.css";
+import { Button, Tabbar } from "@telegram-apps/telegram-ui";
 
 type Tab = "home" | "profile" | "achievements" | "ranking";
 
@@ -220,12 +220,15 @@ if (!response.ok || !data.success) {
             <div className="eyebrow">XMAS SECRET</div>
             <h2>Unable to open your profile</h2>
             <p>{error || "User profile not available."}</p>
-            <button
-              className="primary-button"
-              onClick={() => window.location.reload()}
-            >
-              Try again
-            </button>
+<Button
+  className="primary-button"
+  size="l"
+  mode="filled"
+  stretched
+  onClick={() => window.location.reload()}
+>
+  Try again
+</Button>
           </div>
         </div>
       </main>
@@ -417,9 +420,15 @@ if (!response.ok || !data.success) {
             <div className="panel referral-panel">
               <p>Every invitation brings you closer to your next achievement.</p>
               <div className="referral-link">{referralLink}</div>
-              <button className="primary-button" onClick={copyReferral}>
-                Copy invitation link ↗
-              </button>
+<Button
+  className="primary-button"
+  size="l"
+  mode="filled"
+  stretched
+  onClick={copyReferral}
+>
+  Copy invitation link ↗
+</Button>
             </div>
 
             <div className="panel privacy-panel">
@@ -501,12 +510,39 @@ if (!response.ok || !data.success) {
         )}
       </div>
 
-      <nav className="bottom-nav">
-        <NavItem icon="⌂" label="Home" active={tab === "home"} onClick={() => setTab("home")} />
-        <NavItem icon="♙" label="Profile" active={tab === "profile"} onClick={() => setTab("profile")} />
-        <NavItem icon="✧" label="Badges" active={tab === "achievements"} onClick={() => setTab("achievements")} />
-        <NavItem icon="♛" label="Ranking" active={tab === "ranking"} onClick={() => setTab("ranking")} />
-      </nav>
+<Tabbar className="xmas-tabbar">
+  <Tabbar.Item
+    text="Home"
+    selected={tab === "home"}
+    onClick={() => setTab("home")}
+  >
+    ⌂
+  </Tabbar.Item>
+
+  <Tabbar.Item
+    text="Profile"
+    selected={tab === "profile"}
+    onClick={() => setTab("profile")}
+  >
+    ♙
+  </Tabbar.Item>
+
+  <Tabbar.Item
+    text="Badges"
+    selected={tab === "achievements"}
+    onClick={() => setTab("achievements")}
+  >
+    ✧
+  </Tabbar.Item>
+
+  <Tabbar.Item
+    text="Ranking"
+    selected={tab === "ranking"}
+    onClick={() => setTab("ranking")}
+  >
+    ♛
+  </Tabbar.Item>
+</Tabbar>
     </main>
   );
 }
@@ -541,25 +577,6 @@ function PageHeading({
       <span className="eyebrow">{eyebrow}</span>
       <h1>{title}</h1>
     </div>
-  );
-}
-
-function NavItem({
-  icon,
-  label,
-  active,
-  onClick,
-}: {
-  icon: string;
-  label: string;
-  active: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button className={`nav-item ${active ? "active" : ""}`} onClick={onClick}>
-      <span>{icon}</span>
-      <small>{label}</small>
-    </button>
   );
 }
 

@@ -655,47 +655,6 @@ button {
   line-height: 1.6;
 }
 
-.bottom-nav {
-  position: fixed;
-  z-index: 10;
-  bottom: 0;
-  left: 50%;
-  width: 100%;
-  max-width: 620px;
-  min-height: 76px;
-  padding: 9px 10px calc(9px + env(safe-area-inset-bottom));
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  border-top: 1px solid var(--border);
-  background: rgba(9, 19, 15, 0.96);
-  backdrop-filter: blur(16px);
-  transform: translateX(-50%);
-}
-
-.nav-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-}
-
-.nav-item span {
-  font-size: 21px;
-}
-
-.nav-item small {
-  font-size: 9px;
-}
-
-.nav-item.active {
-  color: var(--gold);
-}
-
 @media (min-width: 600px) {
   .content {
     padding: 28px;
