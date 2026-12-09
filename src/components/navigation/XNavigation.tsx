@@ -2,10 +2,7 @@
 import "./XNavigation.css";
 import { XAvatar } from "../ui";
 
-export type NavigationTab =
-  | "home"
-  | "profile"
-  | "ranking";
+export type NavigationTab = "home" | "profile" | "ranking";
 
 type XNavigationProps = {
   activeTab: NavigationTab;
@@ -24,8 +21,8 @@ const navigationItems: {
 
 function NavigationIcon({ tab }: { tab: NavigationTab }) {
   const commonProps = {
-    width: 25,
-    height: 25,
+    width: 24,
+    height: 24,
     viewBox: "0 0 24 24",
     fill: "none",
     stroke: "currentColor",
