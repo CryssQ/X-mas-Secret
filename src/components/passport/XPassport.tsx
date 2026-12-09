@@ -8,6 +8,7 @@ export default function XPassport({user,globalRank}: {user: User; globalRank: nu
   const [customize,setCustomize]=useState(false);
   const [photoLoading,setPhotoLoading]=useState(false);
   const [photoFailed,setPhotoFailed]=useState(false);
+  const [photoError,setPhotoError]=useState('');
   const [named,setNamed]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
@@ -34,15 +35,15 @@ export default function XPassport({user,globalRank}: {user: User; globalRank: nu
     return ()=>controller.abort();
   },[open,telegram?.initData]);
   useEffect(()=>{
-    setPhoto(null);setPhotoFailed(false);setPhotoLoading(false);
+    setPhoto(null);setPhotoFailed(false);setPhotoLoading(false);setPhotoError('');
     if(!open||!includePhoto)return;
-    const controller=new AbortController();let objectUrl='';let active=true;
+    const controller=new AbortController();let active=true;
     setPhotoLoading(true);
     fetch('/api/passport?avatar=1',{headers:{Authorization:`tma ${telegram?.initData ?? ''}`},signal:controller.signal})
-      .then(async r=>{if(!r.ok)throw new Error('Avatar unavailable');return r.blob();})
-      .then(blob=>{if(!active)return;objectUrl=URL.createObjectURL(blob);const img=new Image();img.onload=()=>{if(active){setPhoto(img);setPhotoLoading(false);}};img.onerror=()=>{if(active){setPhotoFailed(true);setPhotoLoading(false);}};img.src=objectUrl;})
-      .catch(()=>{if(active){setPhotoFailed(true);setPhotoLoading(false);}});
-    return ()=>{active=false;controller.abort();if(objectUrl)URL.revokeObjectURL(objectUrl);};
+      .then(async r=>{const data=await r.json().catch(()=>null);if(!r.ok)throw new Error(data?.error||`AVATAR_HTTP_${r.status}`);if(typeof data?.dataUrl!=='string'||!/^data:image\/(jpeg|png|webp);base64,/.test(data.dataUrl))throw new Error('AVATAR_RESPONSE_FORMAT');return data.dataUrl;})
+      .then(dataUrl=>{if(!active)return;const img=new Image();img.onload=()=>{if(active){setPhoto(img);setPhotoLoading(false);}};img.onerror=()=>{if(active){setPhotoFailed(true);setPhotoError('AVATAR_DECODE');setPhotoLoading(false);}};img.src=dataUrl;})
+      .catch(e=>{if(active){setPhotoFailed(true);setPhotoError(e instanceof Error&&/^AVATAR_[A-Z0-9_]+$/.test(e.message)?e.message:'AVATAR_REQUEST_FAILED');setPhotoLoading(false);}});
+    return ()=>{active=false;controller.abort();};
   },[open,includePhoto,telegram?.initData]);
   useEffect(()=>{generation.current++;setMediaUrl('');},[citizen,photo,includePhoto,includeUsername,globalRank]);
   useEffect(()=>{
@@ -100,5 +101,5 @@ export default function XPassport({user,globalRank}: {user: User; globalRank: nu
       else{window.open(mediaUrl,'_blank','noopener,noreferrer');}
     }catch(e){setError(e instanceof Error?e.message:'Telegram could not open the image');}
   }
-  return <section className="xp-section"><h2 className="xp-section-title">Secret Passport</h2><button className="xs-passport-entry" type="button" onClick={()=>{setNamed(user.isPublic);setIncludePhoto(user.isPublic);setIncludeUsername(user.isPublic);setCustomize(false);setError('');setMediaUrl('');setOpen(true);}}><span className="xs-passport-mark">◇</span><span><strong>Your winter identity</strong><small>View your seasonal passport</small></span><span aria-hidden="true">›</span></button><XSheet open={open} onClose={()=>{generation.current++;setOpen(false);}} title="Secret Passport"><div className="xs-passport-content"><canvas ref={canvas} width={1580} height={1000} aria-label="Passport preview"/><button type="button" className="xs-passport-customize" aria-expanded={customize} onClick={()=>setCustomize(v=>!v)} disabled={busy}><span>Customize passport</span><span aria-hidden="true">{customize?'−':'+'}</span></button>{customize&&<div className="xs-passport-options">{[{label:'First name',checked:named,change:setNamed},{label:'Username',checked:includeUsername,change:setIncludeUsername},{label:'Avatar',checked:includePhoto,change:setIncludePhoto}].map(option=><label key={option.label}><span>{option.label}</span><input type="checkbox" role="switch" checked={option.checked} disabled={busy} onChange={e=>option.change(e.target.checked)}/></label>)}</div>}{photoLoading&&<p>Loading avatar…</p>}{includePhoto&&photoFailed&&<p>Avatar unavailable. Using brand symbol.</p>}<button className="xp-primary-button" disabled={!supported||busy||photoLoading||!citizen} onClick={()=>void prepare('story')}>{busy&&action==='story'?'Preparing…':'Share to Story'}</button><button className="xp-primary-button xs-passport-secondary" disabled={busy||photoLoading||!citizen} onClick={()=>void prepare('save')}>{busy&&action==='save'?'Preparing…':'Save Passport'}</button><p className="xs-passport-note">Export creates a public image link for up to 24 hours. Only selected details are included.</p>{!supported&&<p>Stories require a supported Telegram client.</p>}{error&&<p role="alert">{error}</p>}</div></XSheet></section>;
+  return <section className="xp-section"><h2 className="xp-section-title">Secret Passport</h2><button className="xs-passport-entry" type="button" onClick={()=>{setNamed(user.isPublic);setIncludePhoto(user.isPublic);setIncludeUsername(user.isPublic);setCustomize(false);setError('');setMediaUrl('');setOpen(true);}}><span className="xs-passport-mark">◇</span><span><strong>Your winter identity</strong><small>View your seasonal passport</small></span><span aria-hidden="true">›</span></button><XSheet open={open} onClose={()=>{generation.current++;setOpen(false);}} title="Secret Passport"><div className="xs-passport-content"><canvas ref={canvas} width={1580} height={1000} aria-label="Passport preview"/><button type="button" className="xs-passport-customize" aria-expanded={customize} onClick={()=>setCustomize(v=>!v)} disabled={busy}><span>Customize passport</span><span aria-hidden="true">{customize?'−':'+'}</span></button>{customize&&<div className="xs-passport-options">{[{label:'First name',checked:named,change:setNamed},{label:'Username',checked:includeUsername,change:setIncludeUsername},{label:'Avatar',checked:includePhoto,change:setIncludePhoto}].map(option=><label key={option.label}><span>{option.label}</span><input type="checkbox" role="switch" checked={option.checked} disabled={busy} onChange={e=>option.change(e.target.checked)}/></label>)}</div>}{photoLoading&&<p>Loading avatar…</p>}{includePhoto&&photoFailed&&<p>Avatar unavailable ({photoError}). Using brand symbol.</p>}<button className="xp-primary-button" disabled={!supported||busy||photoLoading||!citizen} onClick={()=>void prepare('story')}>{busy&&action==='story'?'Preparing…':'Share to Story'}</button><button className="xp-primary-button xs-passport-secondary" disabled={busy||photoLoading||!citizen} onClick={()=>void prepare('save')}>{busy&&action==='save'?'Preparing…':'Save Passport'}</button><p className="xs-passport-note">Export creates a public image link for up to 24 hours. Only selected details are included.</p>{!supported&&<p>Stories require a supported Telegram client.</p>}{error&&<p role="alert">{error}</p>}</div></XSheet></section>;
 }

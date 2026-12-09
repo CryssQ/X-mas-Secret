@@ -16,19 +16,24 @@ export default async function handler(req: VercelRequest,res: VercelResponse){
         const botToken=process.env.TELEGRAM_BOT_TOKEN;
         if(!botToken)return res.status(503).end();
         const base=`https://api.telegram.org/bot${botToken}`;
-        const photos=await fetch(`${base}/getUserProfilePhotos?user_id=${encodeURIComponent(user.id)}&limit=1`,{signal:AbortSignal.timeout(8000)}).then(r=>r.json());
-        const sizes=photos.result?.photos?.[0];
-        if(!photos.ok||!Array.isArray(sizes)||!sizes.length)return res.status(404).end();
-        const id=sizes[sizes.length-1].file_id;
-        const file=await fetch(`${base}/getFile?file_id=${encodeURIComponent(id)}`,{signal:AbortSignal.timeout(8000)}).then(r=>r.json());
-        const path=file.result?.file_path;
-        if(!file.ok||typeof path!=='string'||!/^photos\/[a-zA-Z0-9_.-]+$/.test(path))return res.status(404).end();
-        const image=await fetch(`https://api.telegram.org/file/bot${botToken}/${path}`,{signal:AbortSignal.timeout(8000)});
-        if(!image.ok)return res.status(502).end();
-        const bytes=Buffer.from(await image.arrayBuffer());
-        if(bytes.length>2000000||bytes.length<3||bytes[0]!==255||bytes[1]!==216||bytes[2]!==255)return res.status(415).end();
-        res.setHeader('Content-Type','image/jpeg');
-        return res.status(200).send(bytes);
+        try {
+          const photos=await fetch(`${base}/getUserProfilePhotos?user_id=${encodeURIComponent(user.id)}&limit=1`,{signal:AbortSignal.timeout(8000)}).then(r=>r.json());
+          if(!photos.ok)return res.status(502).json({error:'AVATAR_PHOTOS_API'});
+          const sizes=photos.result?.photos?.[0];
+          if(!Array.isArray(sizes)||!sizes.length)return res.status(404).json({error:'AVATAR_NO_VISIBLE_PHOTO'});
+          const id=sizes[sizes.length-1].file_id;
+          const file=await fetch(`${base}/getFile?file_id=${encodeURIComponent(id)}`,{signal:AbortSignal.timeout(8000)}).then(r=>r.json());
+          if(!file.ok)return res.status(502).json({error:'AVATAR_FILE_API'});
+          const path=file.result?.file_path;
+          if(typeof path!=='string'||!path.split('/').every((part:string)=>/^[a-zA-Z0-9_.-]+$/.test(part)&&part!=='.'&&part!=='..'))return res.status(502).json({error:'AVATAR_FILE_PATH'});
+          const image=await fetch(`https://api.telegram.org/file/bot${botToken}/${path}`,{signal:AbortSignal.timeout(8000),redirect:'error'});
+          if(!image.ok)return res.status(502).json({error:'AVATAR_FILE_DOWNLOAD'});
+          const bytes=Buffer.from(await image.arrayBuffer());
+          if(bytes.length>2000000)return res.status(413).json({error:'AVATAR_TOO_LARGE'});
+          const mime=bytes.subarray(0,3).toString('hex')==='ffd8ff'?'image/jpeg':bytes.subarray(0,8).toString('hex')==='89504e470d0a1a0a'?'image/png':bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP'?'image/webp':null;
+          if(!mime)return res.status(415).json({error:'AVATAR_IMAGE_FORMAT'});
+          return res.status(200).json({dataUrl:`data:${mime};base64,${bytes.toString('base64')}`});
+        }catch{ return res.status(502).json({error:'AVATAR_NETWORK_OR_TIMEOUT'}); }
       }
       if(req.query.meta==='1'){
         const auth=req.headers.authorization;
