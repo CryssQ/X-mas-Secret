@@ -24,10 +24,10 @@ export default function XWelcome({open,busy,error,onJoin,onPrivate}: Props) {
         <p className="x-welcome-tagline">Every Christmas has a secret.</p>
       </section>
       <div className="x-welcome-actions">
-        <p className="x-welcome-note">Joining the ranking shares your first name, avatar, active badge, score and referral count. Change anytime in Profile.</p>
-        {error && <p role="alert" className="x-welcome-error">{error}</p>}
         <XButton fullWidth size="large" variant="secondary" disabled={busy} onClick={onPrivate}>Continue privately</XButton>
         <XButton fullWidth size="large" variant="secondary" loading={busy} onClick={onJoin}>Join the ranking</XButton>
+        <p className="x-welcome-note">Join to share your first name, avatar, badge, score and referrals. Change anytime in Profile.</p>
+        {error && <p role="alert" className="x-welcome-error">{error}</p>}
       </div>
     </div>}
   </dialog>;

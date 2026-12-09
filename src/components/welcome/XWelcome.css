@@ -1,18 +1,20 @@
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,600&display=swap');
 .x-welcome { position:fixed; inset:0; margin:auto; width:100%; max-width:600px; height:100dvh; max-height:100dvh; padding:0; border:0; background:#0b100e; color:#f2eee5; overflow:auto; }
 .x-welcome::backdrop { background:#0b100e; }
-.x-welcome-layout { min-height:100%; display:flex; flex-direction:column; padding-bottom:calc(20px + var(--safe-bottom,0px)); }
-.x-welcome-art { position:relative; height:clamp(190px,43dvh,420px); flex-shrink:0; overflow:hidden; background:#192820; }
-.x-welcome-art img { width:100%; height:100%; object-fit:cover; object-position:center 43%; }
-.x-welcome-art::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg,rgba(11,16,14,.65),transparent 30%,transparent 48%,#0b100e 100%); }
-.x-welcome-art span { position:absolute; z-index:1; top:calc(22px + var(--safe-top,0px)); left:0; right:0; text-align:center; font-size:12px; font-weight:600; letter-spacing:.32em; color:#ead7a9; }
-.x-welcome-copy { text-align:center; padding:0 20px 24px; }
-.x-welcome-kicker { color:#d4b87a; font-size:10px; letter-spacing:.25em; margin:0 0 12px; }
-.x-welcome-copy h1 { font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(30px,8vw,42px); line-height:.98; margin:0; }
-.x-welcome-copy h1 em { display:block; color:#d4b87a; font-size:1.15em; font-weight:600; margin-top:5px; }
-.x-welcome-tagline { font-size:15px; color:#b1b9b3; margin:16px 0 0; }
-.x-welcome-actions { display:grid; gap:10px; margin-top:auto; padding:0 24px; }
-.x-welcome-actions .x-button { min-height:50px; font-size:16px; }
-.x-welcome-note { color:#b1b9b3; font-size:12px; line-height:1.5; text-align:center; margin:0 0 6px; }
-.x-welcome-error { color:#ff6961; font-size:13px; }
-@media(max-height:650px){.x-welcome-art{height:clamp(160px,34dvh,230px)}.x-welcome-copy{padding-bottom:16px}}
+.x-welcome-layout { position:relative; isolation:isolate; min-height:100%; display:flex; flex-direction:column; padding-bottom:calc(24px + var(--safe-bottom,0px)); background:radial-gradient(ellipse at 50% 65%,#18251b 0%,#0b100e 65%); }
+.x-welcome-art { position:relative; height:clamp(240px,49dvh,480px); flex-shrink:0; overflow:hidden; }
+.x-welcome-art img { display:block; width:100%; height:100%; object-fit:cover; object-position:center 43%; }
+.x-welcome-art::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg,rgba(11,16,14,.72),transparent 26%,transparent 48%,rgba(11,16,14,.45) 72%,#101913 100%); }
+.x-welcome-art span { position:absolute; z-index:1; top:calc(20px + var(--safe-top,0px)); left:0; right:0; text-align:center; font-size:11px; font-weight:600; letter-spacing:.34em; color:#f1dfb2; text-shadow:0 2px 12px #000; }
+.x-welcome-copy { position:relative; margin-top:-34px; text-align:center; padding:0 20px 22px; }
+.x-welcome-kicker { display:flex; align-items:center; justify-content:center; gap:12px; color:#d4b87a; font-size:10px; letter-spacing:.22em; margin:0 0 14px; }
+.x-welcome-kicker::before,.x-welcome-kicker::after { content:''; width:24px; height:1px; background:#d4b87a80; }
+.x-welcome-copy h1 { font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(34px,9vw,48px); line-height:1; letter-spacing:-.035em; margin:0; }
+.x-welcome-copy h1 em { display:block; color:#e8cd91; font-size:1.16em; font-weight:600; margin-top:3px; }
+.x-welcome-tagline { font-size:14px; color:#c0c8c1; margin:14px 0 0; }
+.x-welcome-actions { display:grid; gap:10px; width:100%; max-width:420px; align-self:center; margin-top:0; padding:0 24px; }
+.x-welcome .x-welcome-actions .x-button { min-height:52px; font-size:15px; border:1px solid #bda36b; border-radius:16px; background:linear-gradient(180deg,#26372b,#19271e); color:#f2eee5; box-shadow:inset 0 1px 0 #ffffff0d; }
+.x-welcome .x-welcome-actions .x-button:focus-visible { outline:2px solid #ead7a9; outline-offset:3px; }
+.x-welcome-note { grid-row:3; color:#aeb9af; font-size:12px; line-height:1.5; text-align:center; margin:4px 0 0; }
+.x-welcome-error { color:#ff6961; font-size:13px; grid-row:4; margin:0; }
+@media(max-height:700px){.x-welcome-art{height:clamp(190px,43dvh,300px)}.x-welcome-copy{padding-bottom:16px}.x-welcome-copy h1{font-size:clamp(30px,8vw,40px)}.x-welcome-tagline{margin-top:10px}.x-welcome .x-welcome-actions .x-button{min-height:48px}}
