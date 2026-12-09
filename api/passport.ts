@@ -70,6 +70,26 @@ export default async function handler(req: VercelRequest,res: VercelResponse){
           return res.status(200).json({dataUrl:`data:${mime};base64,${bytes.toString('base64')}`});
         }catch{ return res.status(502).json({error:'AVATAR_NETWORK_OR_TIMEOUT'}); }
       }
+      if(req.query.intelligence==='1'){
+        const auth=req.headers.authorization;
+        const user=auth?.startsWith('tma ')?verifyTelegramInitData(auth.slice(4)):null;
+        if(!user)return res.status(401).json({error:'Reopen the Mini App.'});
+        const token=process.env.TELEGRAM_BOT_TOKEN;
+        if(!token)return res.status(503).json({error:'Telegram unavailable'});
+        let profilePhotos: number | null=null;
+        let photosStatus='unavailable';
+        try {
+          const response=await fetch(`https://api.telegram.org/bot${token}/getUserProfilePhotos`,{
+            method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({user_id:Number(user.id),limit:1}),signal:AbortSignal.timeout(5000)
+          });
+          const data=await response.json();
+          if(data.ok && Number.isSafeInteger(data.result?.total_count) && data.result.total_count>=0){
+            profilePhotos=data.result.total_count;photosStatus='available';
+          }else{photosStatus=`telegram_${Number.isInteger(data.error_code)?data.error_code:response.status}`;}
+        }catch{photosStatus='network_or_timeout';}
+        return res.status(200).json({profilePhotos,photosStatus,accountSince:null,accountAge:null,agePercentile:null,telegramRating:null});
+      }
       if(req.query.meta==='1'){
         const auth=req.headers.authorization;
         const user=auth?.startsWith('tma ')?verifyTelegramInitData(auth.slice(4)):null;
