@@ -62,7 +62,8 @@ export default async function handler(
           username,
           first_name,
           last_name,
-          photo_url
+          photo_url,
+          is_public
         )
         VALUES (
           ${telegramUser.id},
@@ -71,7 +72,8 @@ export default async function handler(
           ${telegramUser.username},
           ${telegramUser.firstName},
           ${telegramUser.lastName},
-          ${telegramUser.photoUrl}
+          ${telegramUser.photoUrl},
+          FALSE
         )
         ON CONFLICT (telegram_id) DO NOTHING
         RETURNING telegram_id
