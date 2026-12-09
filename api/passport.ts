@@ -20,7 +20,9 @@ export default async function handler(req: VercelRequest,res: VercelResponse){
     const user=auth?.startsWith('tma ')?verifyTelegramInitData(auth.slice(4)):null;
     if(!user)return res.status(401).json({error:'Reopen the Mini App and try again.'});
     const png=req.body?.png;
-    if(typeof png!=='string'||png.length>1000000||! /^[A-Za-z0-9+/]+={0,2}$/.test(png))return res.status(400).json({error:'Invalid image'});
+    if(typeof png!=='string'||!png.length)return res.status(400).json({error:'Missing PNG data'});
+    if(png.length>4000000)return res.status(413).json({error:`PNG too large: ${png.length} Base64 characters (limit 4000000)`});
+    if(png.length%4!==0||! /^[A-Za-z0-9+/]+={0,2}$/.test(png))return res.status(400).json({error:'Invalid PNG Base64 encoding'});
     const b=Buffer.from(png,'base64');
     if(b.length<33||b.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||b.toString('ascii',12,16)!=='IHDR'||b.readUInt32BE(16)!==720||b.readUInt32BE(20)!==1280)return res.status(400).json({error:'Invalid PNG dimensions'});
     const token=randomBytes(24).toString('hex');
