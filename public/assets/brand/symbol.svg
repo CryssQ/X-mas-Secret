@@ -1,0 +1,31 @@
+<svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 512 512"
+    fill="none"
+>
+    <g stroke="#D4B87A">
+        <path
+            d="M256 24L488 256L256 488L24 256Z"
+            stroke-width="8"
+            stroke-linejoin="round"
+        />
+
+        <path
+            d="M256 66L446 256L256 446L66 256Z"
+            stroke-width="3"
+            stroke-linejoin="round"
+        />
+    </g>
+
+    <g fill="#D4B87A">
+        <path d="M256 106L266 128L256 150L246 128Z" />
+
+        <circle cx="256" cy="224" r="45" />
+
+        <path d="M237 246L214 350H298L275 246Z" />
+
+        <circle cx="125" cy="256" r="6" />
+
+        <circle cx="387" cy="256" r="6" />
+    </g>
+</svg>

@@ -1,9 +1,12 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   XIcon,
   type XIconName,
 } from "../components/icons";
+
+import { XAsset, XAchievement } from "../components/assets";
+import { ASSETS } from "../config/assets";
 
 import "./ProfilePage.css";
 
@@ -33,7 +36,6 @@ type User = {
 
 type Achievement = {
   code: string;
-  icon: string;
   name: string;
   description: string;
   unlocked: boolean;
@@ -43,7 +45,7 @@ type ProfilePageProps = {
   user: User;
   displayName: string;
   selectedBadge: {
-    icon: string;
+    code: string;
     name: string;
   } | undefined;
   nextMilestone: {
@@ -55,19 +57,6 @@ type ProfilePageProps = {
   achievements: Achievement[];
   onCopyReferral: () => void;
 };
-
-function getAchievementIcon(code: string): XIconName {
-  const icons: Record<string, XIconName> = {
-    first_snow: "snow",
-    first_friend: "gift",
-    snow_recruiter: "star",
-    christmas_ambassador: "crown",
-    christmas_legend: "trophy",
-    early_bird: "sun",
-  };
-
-  return icons[code] ?? "award";
-}
 
 function ProfileRow({
   icon,
@@ -110,6 +99,24 @@ export default function ProfilePage({
 
   const [avatarFailed, setAvatarFailed] = useState(false);
 
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [user.photoUrl]);
+
+  useEffect(() => {
+    if (!activeAchievement) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setActiveAchievement(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [activeAchievement]);
+
   const unlockedCount = achievements.filter(
     (achievement) => achievement.unlocked
   ).length;
@@ -125,8 +132,12 @@ export default function ProfilePage({
 
   const selectedAchievement = achievements.find(
     (achievement) =>
-      achievement.name === selectedBadge?.name &&
+      achievement.code === selectedBadge?.code &&
       achievement.unlocked
+  );
+
+  const nextAchievement = achievements.find(
+    (achievement) => achievement.name === nextMilestone?.title
   );
 
   return (
@@ -147,7 +158,11 @@ export default function ProfilePage({
               onError={() => setAvatarFailed(true)}
             />
           ) : (
-            <XIcon name="user" size={40} />
+            <XAsset
+              src={ASSETS.placeholders.avatar}
+              fallback={ASSETS.brand.symbol}
+              size={64}
+            />
           )}
         </div>
 
@@ -163,12 +178,7 @@ export default function ProfilePage({
                 setActiveAchievement(selectedAchievement)
               }
             >
-              <XIcon
-                name={getAchievementIcon(
-                  selectedAchievement.code
-                )}
-                size={20}
-              />
+              <XAchievement code={selectedAchievement.code} size={28} />
             </button>
           )}
         </div>
@@ -226,10 +236,11 @@ export default function ProfilePage({
         <div className="xp-progress-card">
           <div className="xp-progress-header">
             <div className="xp-progress-icon">
-              <XIcon
-                name={nextMilestone ? "award" : "check"}
-                size={26}
-              />
+              {nextAchievement ? (
+                <XAchievement code={nextAchievement.code} size={40} />
+              ) : (
+                <XIcon name={nextMilestone ? "award" : "check"} size={26} />
+              )}
             </div>
 
             <div className="xp-progress-info">
@@ -292,37 +303,15 @@ export default function ProfilePage({
 
         <div className="xp-achievement-grid">
           {achievements.map((achievement) => (
-            <button
-              type="button"
+            <XAchievement
               key={achievement.code}
-              className={`xp-achievement ${
-                achievement.unlocked
-                  ? "xp-achievement--unlocked"
-                  : "xp-achievement--locked"
-              }`}
-              onClick={() =>
-                setActiveAchievement(achievement)
-              }
-            >
-              <div className="xp-achievement-icon">
-                <XIcon
-                  name={getAchievementIcon(
-                    achievement.code
-                  )}
-                  size={30}
-                />
-
-                {!achievement.unlocked && (
-                  <span className="xp-achievement-lock">
-                    <XIcon name="lock" size={11} />
-                  </span>
-                )}
-              </div>
-
-              <span className="xp-achievement-name">
-                {achievement.name}
-              </span>
-            </button>
+              code={achievement.code}
+              unlocked={achievement.unlocked}
+              size={64}
+              showName
+              showRarity
+              onClick={() => setActiveAchievement(achievement)}
+            />
           ))}
         </div>
       </section>
@@ -411,18 +400,12 @@ export default function ProfilePage({
               <XIcon name="close" size={20} />
             </button>
 
-            <div
-              className={`xp-sheet-icon ${
-                activeAchievement.unlocked
-                  ? "xp-sheet-icon--unlocked"
-                  : ""
-              }`}
-            >
-              <XIcon
-                name={getAchievementIcon(
-                  activeAchievement.code
-                )}
-                size={48}
+            <div className="xp-sheet-art">
+              <XAchievement
+                code={activeAchievement.code}
+                unlocked={activeAchievement.unlocked}
+                size={104}
+                showRarity
               />
             </div>
 

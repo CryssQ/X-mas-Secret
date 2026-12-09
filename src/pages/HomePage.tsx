@@ -6,6 +6,9 @@ import {
   type XIconName,
 } from "../components/icons";
 
+import { XAsset } from "../components/assets";
+import { ASSETS } from "../config/assets";
+
 import "./HomePage.css";
 
 type HomePageProps = {
@@ -115,63 +118,44 @@ export default function HomePage({
       {/* Page heading */}
 
       <header className="home-heading">
-        <span className="home-date">
-          {date}
-        </span>
+        <div className="home-heading-content">
+          <span className="home-date">
+            {date}
+          </span>
 
-        <h1>Home</h1>
+          <h1>Home</h1>
+        </div>
+
+        <XAsset
+          src={ASSETS.brand.symbol}
+          size={36}
+          className="home-brand-symbol"
+          alt="Xmas Secret"
+        />
       </header>
 
       {/* Season card */}
 
       <section className="home-season">
+
         <div className="home-season-top">
           <span>Pre-season 2026</span>
 
           <XIcon
             name="snow"
-            size={22}
+            size={20}
           />
         </div>
 
-        {/* Temporary season illustration */}
+        {/* Season illustration */}
 
         <div className="home-season-art">
-          <svg
-            viewBox="0 0 120 100"
-            fill="none"
-            aria-hidden="true"
-          >
-            <g
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinejoin="round"
-            >
-              <rect
-                x="29"
-                y="43"
-                width="62"
-                height="46"
-                rx="5"
-              />
-
-              <rect
-                x="23"
-                y="30"
-                width="74"
-                height="15"
-                rx="4"
-              />
-
-              <path d="M60 30v59" />
-
-              <path d="M60 30C27 30 30 4 46 13C54 17 60 30 60 30Z" />
-
-              <path d="M60 30C93 30 90 4 74 13C66 17 60 30 60 30Z" />
-
-              <path d="M12 15v10M7 20h10M106 51v10M101 56h10" />
-            </g>
-          </svg>
+          <XAsset
+            src={ASSETS.illustrations.preseasonGift}
+            fallback={ASSETS.brand.symbol}
+            className="home-season-image"
+            fit="contain"
+          />
         </div>
 
         {/* Season description */}
@@ -180,7 +164,9 @@ export default function HomePage({
           <h2>The season of secrets.</h2>
 
           <p>
-            A new chapter begins December 11.
+            {countdown.started
+              ? "Your journey has begun."
+              : "A new chapter begins December 11."}
           </p>
         </div>
 
@@ -188,7 +174,12 @@ export default function HomePage({
 
         {countdown.started ? (
           <div className="home-season-open">
-            Pre-season is open
+            <XIcon
+              name="check"
+              size={16}
+            />
+
+            <span>Pre-season is open</span>
           </div>
         ) : (
           <div className="home-timer">
@@ -226,7 +217,7 @@ export default function HomePage({
               <span className="home-row-icon">
                 <XIcon
                   name={item.icon}
-                  size={22}
+                  size={18}
                 />
               </span>
 
@@ -235,7 +226,7 @@ export default function HomePage({
               </span>
 
               <strong>
-                {item.value}
+                {item.value.toLocaleString("en-US")}
               </strong>
 
               <XIcon
@@ -254,14 +245,20 @@ export default function HomePage({
         <h2>What's new</h2>
 
         <article className="home-news">
-          <div className="home-news-icon">
-            <XIcon
-              name="mail"
-              size={22}
+          <div className="home-news-art">
+            <XAsset
+              src={ASSETS.illustrations.invitation}
+              fallback={ASSETS.brand.symbol}
+              className="home-news-image"
+              fit="contain"
             />
           </div>
 
           <div className="home-news-content">
+            <span className="home-news-category">
+              Announcement
+            </span>
+
             <h3>
               The invitation has arrived
             </h3>

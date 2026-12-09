@@ -10,6 +10,11 @@ import XNavigation, {
   type NavigationTab,
 } from "./components/navigation/XNavigation";
 
+import { XAsset } from "./components/assets";
+
+import { ASSETS } from "./config/assets";
+import { ACHIEVEMENTS } from "./config/achievements";
+
 type Tab = NavigationTab;
 
 type UserBadge = {
@@ -79,53 +84,50 @@ declare global {
   }
 }
 
-const badgeCatalog = [
+// Centralized achievement catalog
+
+const badgeCatalog = Object.entries(
+  ACHIEVEMENTS
+).map(([code, achievement]) => ({
+  code,
+  ...achievement,
+
+  // Temporary compatibility with ProfilePage
+  icon: achievement.image,
+}));
+
+// Referral milestones
+
+const REFERRAL_MILESTONES = [
   {
-    code: "first_snow",
-    icon: "❄️",
-    name: "First Snow",
-    description: "Joined Xmas Secret",
+    title: ACHIEVEMENTS.first_friend.name,
+    target: 1,
   },
   {
-    code: "first_friend",
-    icon: "🎁",
-    name: "First Friend",
-    description: "Invite your first friend",
+    title: ACHIEVEMENTS.snow_recruiter.name,
+    target: 10,
   },
   {
-    code: "snow_recruiter",
-    icon: "⭐",
-    name: "Snow Recruiter",
-    description: "Invite 10 friends",
+    title: ACHIEVEMENTS.christmas_ambassador.name,
+    target: 100,
   },
   {
-    code: "christmas_ambassador",
-    icon: "👑",
-    name: "Christmas Ambassador",
-    description: "Invite 100 friends",
-  },
-  {
-    code: "christmas_legend",
-    icon: "🏆",
-    name: "Christmas Legend",
-    description: "Invite 1,000 friends",
-  },
-  {
-    code: "early_bird",
-    icon: "🌟",
-    name: "Early Bird",
-    description: "Join during Pre-Season",
+    title: ACHIEVEMENTS.christmas_legend.name,
+    target: 1000,
   },
 ];
 
 function App() {
   const [tab, setTab] = useState<Tab>("home");
 
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] =
+    useState<User | null>(null);
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] =
+    useState(true);
 
-  const [error, setError] = useState("");
+  const [error, setError] =
+    useState("");
 
   // Telegram Safe Area
 
@@ -225,7 +227,8 @@ function App() {
 
         if (!response.ok || !data.success) {
           throw new Error(
-            data.error || "Telegram authentication failed."
+            data.error ||
+              "Telegram authentication failed."
           );
         }
 
@@ -263,7 +266,10 @@ function App() {
 
   const copyReferral = async () => {
     try {
-      await navigator.clipboard.writeText(referralLink);
+      await navigator.clipboard.writeText(
+        referralLink
+      );
+
       alert("Referral link copied!");
     } catch {
       alert("Could not copy the link.");
@@ -276,16 +282,22 @@ function App() {
     return (
       <main className="app">
         <div className="content">
-          <div
-            className="panel"
-            style={{
-              textAlign: "center",
-              padding: 32,
-            }}
-          >
-            <div className="eyebrow">
+          <div className="app-status-screen">
+            <XAsset
+              src={ASSETS.brand.symbol}
+              size={88}
+              className="app-status-symbol"
+              alt="Xmas Secret"
+            />
+
+            <span className="app-status-brand">
               XMAS SECRET
-            </div>
+            </span>
+
+            <div
+              className="app-status-spinner"
+              aria-hidden="true"
+            />
 
             <h2>Opening your secret...</h2>
 
@@ -304,21 +316,24 @@ function App() {
     return (
       <main className="app">
         <div className="content">
-          <div
-            className="panel"
-            style={{
-              textAlign: "center",
-              padding: 32,
-            }}
-          >
-            <div className="eyebrow">
-              XMAS SECRET
-            </div>
+          <div className="app-status-screen">
+            <XAsset
+              src={ASSETS.brand.symbol}
+              size={88}
+              alt="Xmas Secret"
+            />
 
-            <h2>Unable to open your profile</h2>
+            <span className="app-status-brand">
+              XMAS SECRET
+            </span>
+
+            <h2>
+              Unable to open your profile
+            </h2>
 
             <p>
-              {error || "User profile not available."}
+              {error ||
+                "User profile not available."}
             </p>
 
             <Button
@@ -326,7 +341,9 @@ function App() {
               size="l"
               mode="filled"
               stretched
-              onClick={() => window.location.reload()}
+              onClick={() =>
+                window.location.reload()
+              }
             >
               Try again
             </Button>
@@ -360,8 +377,11 @@ function App() {
     badges.find(
       (badge) =>
         badge.code === user.selectedBadge &&
-        unlockedCodes.has(badge.code)
-    ) || badges.find((badge) => badge.unlocked);
+        badge.unlocked
+    ) ||
+    badges.find(
+      (badge) => badge.unlocked
+    );
 
   const unlockedAchievements = badges.filter(
     (badge) => badge.unlocked
@@ -370,32 +390,20 @@ function App() {
   // Referral Milestones
 
   const nextMilestone =
-    user.referrals < 1
-      ? {
-          title: "First Friend",
-          target: 1,
-        }
-      : user.referrals < 10
-        ? {
-            title: "Snow Recruiter",
-            target: 10,
-          }
-        : user.referrals < 100
-          ? {
-              title: "Christmas Ambassador",
-              target: 100,
-            }
-          : user.referrals < 1000
-            ? {
-                title: "Christmas Legend",
-                target: 1000,
-              }
-            : null;
+    REFERRAL_MILESTONES.find(
+      (milestone) =>
+        user.referrals < milestone.target
+    ) ?? null;
 
   const progress = nextMilestone
-    ? Math.min(
-        100,
-        (user.referrals / nextMilestone.target) * 100
+    ? Math.max(
+        0,
+        Math.min(
+          100,
+          (user.referrals /
+            nextMilestone.target) *
+            100
+        )
       )
     : 100;
 
@@ -410,7 +418,9 @@ function App() {
             score={user.score}
             referrals={user.referrals}
             achievements={unlockedAchievements}
-            onOpenProfile={() => setTab("profile")}
+            onOpenProfile={() =>
+              setTab("profile")
+            }
           />
         )}
 

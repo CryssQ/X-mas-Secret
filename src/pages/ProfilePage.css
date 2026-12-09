@@ -288,75 +288,14 @@
     background: var(--color-surface);
 }
 
-.xp-achievement {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-
+.xp-achievement-grid>.xa-achievement {
     min-width: 0;
-    padding: 0;
-
-    border: none;
-    background: transparent;
-    cursor: pointer;
+    width: 100%;
+    min-height: 112px;
 }
 
-.xp-achievement-icon {
-    position: relative;
-
-    display: grid;
-    place-items: center;
-
-    width: 58px;
-    height: 58px;
-
-    border-radius: 16px;
-    background: var(--color-surface-raised);
-    color: var(--color-text-disabled);
-
-    transition: transform 150ms ease;
-}
-
-.xp-achievement--unlocked .xp-achievement-icon {
-    background: var(--color-gold-soft);
-    color: var(--color-gold);
-}
-
-.xp-achievement:active .xp-achievement-icon {
-    transform: scale(.94);
-}
-
-.xp-achievement-lock {
-    position: absolute;
-    right: -3px;
-    bottom: -3px;
-
-    display: grid;
-    place-items: center;
-
-    width: 20px;
-    height: 20px;
-
-    border: 2px solid var(--color-surface);
-    border-radius: 50%;
-
-    background: var(--color-surface-raised);
-    color: var(--color-text-muted);
-}
-
-.xp-achievement-name {
-    max-width: 100%;
-    color: var(--color-text-muted);
-
-    font-size: 12px;
-    line-height: 1.35;
-    text-align: center;
+.xp-achievement-grid .xa-name {
     overflow-wrap: anywhere;
-}
-
-.xp-achievement--unlocked .xp-achievement-name {
-    color: var(--color-text);
 }
 
 /* Referral */
@@ -516,22 +455,8 @@
     cursor: pointer;
 }
 
-.xp-sheet-icon {
-    display: grid;
-    place-items: center;
-
-    width: 96px;
-    height: 96px;
+.xp-sheet-art {
     margin-top: 12px;
-
-    border-radius: 26px;
-    background: var(--color-surface-raised);
-    color: var(--color-text-muted);
-}
-
-.xp-sheet-icon--unlocked {
-    background: var(--color-gold-soft);
-    color: var(--color-gold);
 }
 
 .xp-sheet h2 {
@@ -601,11 +526,6 @@
         font-size: 12px;
     }
 
-    .xp-achievement-icon {
-        width: 52px;
-        height: 52px;
-    }
-
     .xp-progress-header {
         gap: 8px;
     }
@@ -620,5 +540,22 @@
     .xp-sheet,
     .xp-sheet-overlay {
         animation: none;
+    }
+}
+
+.xp-avatar>.x-asset img {
+    object-fit: contain;
+}
+
+.xp-name-badge:focus-visible,
+.xp-primary-button:focus-visible,
+.xp-sheet-close:focus-visible {
+    outline: 2px solid var(--color-gold, #d4b87a);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .xp-progress-fill {
+        transition: none;
     }
 }
