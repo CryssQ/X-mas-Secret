@@ -13,7 +13,9 @@ export default function XPassport({user}: {user: User}) {
   const supported=!!telegram?.shareToStory && (telegram.isVersionAtLeast?.('7.8') ?? true);
   const [mediaUrl,setMediaUrl]=useState('');
   const [action,setAction]=useState<'save'|'story'>('story');
-  useEffect(()=>{setMediaUrl('');},[open,named,user]);
+  const inFlight=useRef(false);
+  const generation=useRef(0);
+  useEffect(()=>{generation.current++;setMediaUrl('');},[open,named,user]);
   const early=user.badges.some(b=>b.code==='early_bird');
   useEffect(()=>{
     if(!open || !canvas.current) return;
@@ -31,29 +33,36 @@ export default function XPassport({user}: {user: User}) {
     text(early?'PRE-SEASON 2026':'2026 EDITION',1060,28,'#D4B87A');text('Every Christmas has a secret.',1150,28,'#B1B9B3','Georgia');
   },[open,named,user,early]);
   async function prepare(next: 'save'|'story') {
-    if(!canvas.current || busy)return;
+    if(!canvas.current || inFlight.current)return;
+    inFlight.current=true;
+    const currentGeneration=generation.current;
     setError('');setAction(next);setBusy(true);
     try {
-      if(mediaUrl)return;
+      let preparedUrl=mediaUrl;
+      if(!preparedUrl){
       const response=await fetch('/api/passport',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`tma ${telegram?.initData ?? ''}`},body:JSON.stringify({png:canvas.current.toDataURL('image/png').split(',')[1]})});
       const raw=await response.text();
       let data;try{data=JSON.parse(raw);}catch{throw new Error(`Passport API returned HTTP ${response.status}, not JSON.`);}
       if(!response.ok||typeof data.token!=='string')throw new Error(data.error||`Passport API: HTTP ${response.status}`);
       const url=new URL('/api/passport',window.location.origin);url.searchParams.set('token',data.token);
-      setMediaUrl(url.href);
-    }catch(e){setError(e instanceof Error?e.message:'Could not prepare image');}finally{setBusy(false);}
+      preparedUrl=url.href;
+      if(currentGeneration!==generation.current)return;
+      setMediaUrl(preparedUrl);
+      }
+      if(currentGeneration===generation.current)launch(next,preparedUrl);
+    }catch(e){setError(e instanceof Error?e.message:'Could not prepare image');}finally{inFlight.current=false;setBusy(false);}
   }
-  function launch(){
+  function launch(action: 'save'|'story', mediaUrl: string){
     setError('');
     try{
       if(action==='story'){
         if(!supported||!telegram?.shareToStory)throw new Error('Stories are not supported by this Telegram client.');
         telegram.shareToStory(mediaUrl,{text:'Every Christmas has a secret. @xmas_secret_bot'});
       }else if(telegram?.downloadFile && (telegram.isVersionAtLeast?.('8.0') ?? true)){
-        telegram.downloadFile({url:mediaUrl,file_name:'xmas-passport.png'},accepted=>{if(!accepted)setError('Download was not accepted. You can open the PNG instead.');});
+        telegram.downloadFile({url:mediaUrl,file_name:'xmas-passport.png'},accepted=>{if(!accepted)setError('Download was not accepted.');});
       }else if(telegram?.openLink){telegram.openLink(mediaUrl);}
       else{window.open(mediaUrl,'_blank','noopener,noreferrer');}
     }catch(e){setError(e instanceof Error?e.message:'Telegram could not open the image');}
   }
-  return <section className="xp-section"><h2 className="xp-section-title">Secret Passport</h2><button className="xs-passport-entry" type="button" onClick={()=>{setNamed(false);setError('');setMediaUrl('');setOpen(true);}}><span className="xs-passport-mark">◇</span><span><strong>Your winter identity</strong><small>View your seasonal passport</small></span><span aria-hidden="true">›</span></button><XSheet open={open} onClose={()=>setOpen(false)} title="Secret Passport"><div className="xs-passport-content"><canvas ref={canvas} width={720} height={1280} aria-label="Passport preview"/><label><input type="checkbox" checked={named} disabled={busy} onChange={e=>setNamed(e.target.checked)}/> Include my first name</label><p>Sharing creates a public image link for up to 24 hours. Your username, avatar and account ID are not included. Stories may remain visible according to Telegram settings.</p><button className="xp-primary-button" disabled={!supported||busy} onClick={()=>void prepare('story')}>{busy?'Preparing…':'Share to Story'}</button><button className="xp-primary-button xs-passport-secondary" disabled={busy} onClick={()=>void prepare('save')}>Save Passport</button>{mediaUrl&&<><button className="xp-primary-button" onClick={launch}>{action==='story'?'Open Story Editor':'Download PNG'}</button><button className="xp-primary-button xs-passport-secondary" onClick={()=>{if(telegram?.openLink)telegram.openLink(mediaUrl);else window.open(mediaUrl,'_blank','noopener,noreferrer');}}>Open PNG in browser</button></>}{!supported&&<p>Stories require a supported Telegram mobile client. You can save the image instead.</p>}{error&&<p role="alert">{error}</p>}</div></XSheet></section>;
+  return <section className="xp-section"><h2 className="xp-section-title">Secret Passport</h2><button className="xs-passport-entry" type="button" onClick={()=>{setNamed(false);setError('');setMediaUrl('');setOpen(true);}}><span className="xs-passport-mark">◇</span><span><strong>Your winter identity</strong><small>View your seasonal passport</small></span><span aria-hidden="true">›</span></button><XSheet open={open} onClose={()=>{generation.current++;setOpen(false);}} title="Secret Passport"><div className="xs-passport-content"><canvas ref={canvas} width={720} height={1280} aria-label="Passport preview"/><label><input type="checkbox" checked={named} disabled={busy} onChange={e=>setNamed(e.target.checked)}/> Include my first name</label><p>Sharing creates a public image link for up to 24 hours. Your username, avatar and account ID are not included. Stories may remain visible according to Telegram settings.</p><button className="xp-primary-button" disabled={!supported||busy} onClick={()=>void prepare('story')}>{busy&&action==='story'?'Preparing…':'Share to Story'}</button><button className="xp-primary-button xs-passport-secondary" disabled={busy} onClick={()=>void prepare('save')}>{busy&&action==='save'?'Preparing…':'Save Passport'}</button>{!supported&&<p>Stories require a supported Telegram mobile client. You can save the image instead.</p>}{error&&<p role="alert">{error}</p>}</div></XSheet></section>;
 }
