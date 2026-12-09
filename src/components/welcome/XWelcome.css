@@ -37,3 +37,20 @@
 .x-welcome-private:focus-visible { outline:2px solid #ead7a9; outline-offset:2px; }
 .x-welcome-error { grid-row:auto; }
 @media(max-height:700px){.x-welcome-art{flex-basis:42dvh;min-height:180px}.x-welcome-copy{padding-bottom:12px}.x-welcome-tagline{margin-top:8px}}
+.x-welcome-copy .x-welcome-tagline {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 1.2;
+    color: #d9d1bf;
+    margin: 7px 0 0;
+}
+
+.x-welcome-actions .x-welcome-note {
+    font-size: 10px;
+    line-height: 1.35;
+    max-width: 290px;
+    margin: 0 auto 3px;
+    color: #b1b9b3;
+}
