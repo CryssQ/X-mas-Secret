@@ -1,0 +1,1 @@
+Extract into project root. Run git rm public/assets/referral/invitation.png (ZIP extraction cannot delete existing files). Keep invitation-telegram.jpg from 16.6.3.2. Run pnpm build. No API, database or sharing changes.

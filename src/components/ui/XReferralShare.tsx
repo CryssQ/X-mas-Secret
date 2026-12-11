@@ -26,7 +26,7 @@ export default function XReferralShare({link,onCopy}:{link:string;onCopy:()=>voi
     finally{window.clearTimeout(timer);}
   }
   return <div className="x-referral-share">
-    <img src="/assets/referral/invitation.png" width={1280} height={720} alt="Xmas Secret invitation"/>
+    <img src="/assets/referral/invitation-telegram.jpg" width={1280} height={720} alt="Xmas Secret invitation"/>
     <h3>Share the Christmas magic</h3><p>Discover hidden secrets, collect festive ornaments and create your own Christmas identity.</p>
     <button type="button" className="xp-primary-button" disabled={busy} onClick={()=>void share()}><XIcon name="share" size={18}/>{busy?'Preparing invitation…':'Share invitation'}</button>
     <button type="button" className="xp-secondary-button" onClick={()=>{haptic('tap');onCopy();}}><XIcon name="copy" size={18}/>Copy link</button>
