@@ -1,7 +1,7 @@
-import { XLoading } from './components/motion';
+import { XEffect, XLoading } from './components/motion';
 import { haptic } from './hooks/useHaptic';
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@telegram-apps/telegram-ui";
 
 import ProfilePage from "./pages/ProfilePage";
@@ -19,7 +19,10 @@ import { XAsset } from "./components/assets";
 import { ASSETS } from "./config/assets";
 import { ACHIEVEMENTS } from "./config/achievements";
 
-import type { User, ReferralMilestone, ProfileSettings, ProfilePatch } from "./types";
+import { XSheet } from "./components/ui";
+import { QUEST_BADGE_EVENT } from "./lib/questEvents";
+import "./styles/secret-badge.css";
+import type { UserBadge, User, ReferralMilestone, ProfileSettings, ProfilePatch } from "./types";
 
 type Tab = NavigationTab;
 
@@ -33,6 +36,7 @@ const badgeCatalog = Object.entries(
 
   // Temporary compatibility with ProfilePage
   icon: achievement.image,
+  secret: "secret" in achievement && achievement.secret === true,
 }));
 
 // Referral milestones
@@ -61,6 +65,22 @@ function App() {
 
   const [user, setUser] =
     useState<User | null>(null);
+
+  const knownBadges = useRef(new Set<string>());
+  const [secretUnlocked, setSecretUnlocked] = useState(false);
+  useEffect(() => {
+    function receiveBadge(event: Event) {
+      const badge = (event as CustomEvent<UserBadge>).detail;
+      if (!badge || badge.code !== "tree_whisperer" || knownBadges.current.has(badge.code)) return;
+      knownBadges.current.add(badge.code);
+      setUser(previous => previous && !previous.badges.some(b => b.code === badge.code)
+        ? {...previous, badges: [...previous.badges, badge]} : previous);
+      setSecretUnlocked(true);
+      haptic("success");
+    }
+    window.addEventListener(QUEST_BADGE_EVENT, receiveBadge);
+    return () => window.removeEventListener(QUEST_BADGE_EVENT, receiveBadge);
+  }, []);
 
   const [loading, setLoading] =
     useState(true);
@@ -247,6 +267,7 @@ function App() {
         }
 
         if (!cancelled) {
+          knownBadges.current = new Set((data.user as User).badges.map(b => b.code));
           setUser(data.user);
           setError("");
         }
@@ -379,7 +400,7 @@ function App() {
     user.badges.map((badge) => badge.code)
   );
 
-  const badges = badgeCatalog.map((badge) => ({
+  const badges = badgeCatalog.filter(badge => !badge.secret || unlockedCodes.has(badge.code)).map((badge) => ({
     ...badge,
     unlocked: unlockedCodes.has(badge.code),
   }));
@@ -462,6 +483,16 @@ function App() {
 
       <XWelcome open={rankingPrompt} busy={joiningRanking} error={joinError}
         onJoin={() => void joinRanking()} onPrivate={dismissRankingPrompt} />
+      <XSheet open={secretUnlocked} onClose={() => setSecretUnlocked(false)} title="Secret Badge Unlocked">
+        {secretUnlocked && <div className="xs-secret-unlock">
+          <div className="xs-secret-art"><img src={ASSETS.badges.tree_whisperer} alt="Tree Whisperer"/><XEffect name="achievement" trigger={1}/></div>
+          <h2>Tree Whisperer</h2>
+          <p>The tree listens to those who believe.</p>
+          <strong>Quest completed</strong>
+          <p>+25 Xmas Score — reward available when Quests opens.</p>
+          <button type="button" className="xs-secret-continue" onClick={() => setSecretUnlocked(false)}>Continue</button>
+        </div>}
+      </XSheet>
       <XNavigation
         activeTab={tab}
         onTabChange={(next) => { if (!settingsBusy && next !== tab) { haptic("selection"); setTab(next); } }}

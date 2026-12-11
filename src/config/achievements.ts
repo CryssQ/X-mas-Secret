@@ -37,9 +37,18 @@ type AchievementConfig = {
   rarity: AchievementRarity;
   image: string;
   limited: boolean;
+  secret?: boolean;
 };
 
 export const ACHIEVEMENTS = {
+  tree_whisperer: {
+    name: "Tree Whisperer",
+    description: "The tree listens to those who believe.",
+    rarity: "legendary",
+    image: ASSETS.badges.tree_whisperer,
+    limited: false,
+    secret: true,
+  },
   first_snow: {
     name: "First Snow",
     description: "Join Xmas Secret.",
