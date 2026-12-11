@@ -1,4 +1,6 @@
-import { XLoading, XAnimatedIcon } from '../components/motion';
+import { XEmptyState, XAnimatedIcon } from '../components/motion';
+import { haptic } from "../components/motion/haptics";
+import XSheet from "../components/ui/XSheet";
 import { useEffect, useState } from "react";
 import { XIcon } from "../components/icons";
 import { XAsset, XAchievement } from "../components/assets";
@@ -85,19 +87,20 @@ function RankingAvatar({
 function PodiumPlayer({
   entry,
   position,
-  mode,
+  mode, onSelect,
 }: {
+  onSelect: (entry: RankingEntry) => void;
   entry?: RankingEntry;
   position: number;
   mode: RankingMode;
 }) {
   return (
-    <div
+    <button type="button" disabled={!entry} onClick={() => entry && onSelect(entry)}
       className={`xr-podium-player xr-podium-player--${position}`}
     >
       <div className="xr-podium-crown">
         {position === 1 && entry && (
-          <XIcon name="crown" size={23} />
+          <XAnimatedIcon name="crown" size={32}/>
         )}
       </div>
 
@@ -123,21 +126,23 @@ function PodiumPlayer({
       </strong>
 
       <div className="xr-podium-block">
-        {position}
+        {entry && <XAnimatedIcon name={position === 1 ? "1st-place-medal" : position === 2 ? "2nd-place-medal" : "3rd-place-medal"} size={32}/>}
+        <span>{position}</span>
       </div>
-    </div>
+    </button>
   );
 }
 
 function RankingRow({
   entry,
-  mode,
+  mode, onSelect,
 }: {
+  onSelect: (entry: RankingEntry) => void;
   entry: RankingEntry;
   mode: RankingMode;
 }) {
   return (
-    <div
+    <button type="button" onClick={() => onSelect(entry)}
       className={`xr-row ${
         entry.isMe ? "xr-row--me" : ""
       }`}
@@ -173,13 +178,14 @@ function RankingRow({
       <strong className="xr-row-score">
         {numberFormatter.format(getValue(entry, mode))}
       </strong>
-    </div>
+    </button>
   );
 }
 
 export default function RankingPage({
   isPublic,
 }: RankingPageProps) {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mode, setMode] =
     useState<RankingMode>("global");
 
@@ -204,6 +210,8 @@ export default function RankingPage({
     const controller = new AbortController();
 
     async function loadRanking() {
+      setSelectedId(null);
+      setLoadingMore(false);
       setLoading(true);
       setError("");
       setMoreError("");
@@ -245,10 +253,10 @@ export default function RankingPage({
     loadRanking();
 
     return () => controller.abort();
-  }, [mode, retry]);
+  }, [mode, retry, isPublic]);
 
   useEffect(() => {
-    if (!loadingMore) return;
+    if (!loadingMore || loading) return;
 
     const controller = new AbortController();
 
@@ -301,11 +309,13 @@ export default function RankingPage({
     loadNextPage();
 
     return () => controller.abort();
-  }, [loadingMore, mode, page]);
+  }, [loadingMore, loading, mode, page, isPublic]);
 
   function changeMode(nextMode: RankingMode) {
     if (nextMode === mode) return;
 
+    haptic("selection");
+    setSelectedId(null);
     setLoadingMore(false);
     setLoading(true);
     setMode(nextMode);
@@ -314,15 +324,19 @@ export default function RankingPage({
   function loadMore() {
     if (loading || loadingMore || !hasMore) return;
 
+    haptic("tap");
     setMoreError("");
     setLoadingMore(true);
   }
 
-  const topThree = entries.filter(
+  const visibleEntries = entries.filter(entry => isPublic || !entry.isMe);
+  const selected = visibleEntries.find(entry => entry.publicId === selectedId);
+  const select = (entry: RankingEntry) => { haptic("tap"); setSelectedId(entry.publicId); };
+  const topThree = visibleEntries.filter(
     (entry) => entry.rank <= 3
   );
 
-  const leaderboard = entries;
+  const leaderboard = visibleEntries.filter(entry => entry.rank > 3);
 
   return (
     <section className="xr-page">
@@ -373,7 +387,7 @@ export default function RankingPage({
       </div>
 
       {loading ? (
-        <XLoading label="Loading ranking…"/>
+        <div className="xr-skeletons" role="status" aria-label="Loading ranking"><div className="xr-skeleton-podium"/>{Array.from({length:5},(_,i)=><div key={i} className="xr-skeleton-row"/>)}</div>
       ) : error ? (
         <div className="xr-empty">
           <XIcon name="trophy" size={38} />
@@ -385,7 +399,7 @@ export default function RankingPage({
           <button
             type="button"
             className="xr-primary-button"
-            onClick={() => setRetry((value) => value + 1)}
+            onClick={() => { haptic("tap"); setRetry((value) => value + 1); }}
           >
             Try again
           </button>
@@ -398,14 +412,15 @@ export default function RankingPage({
               {total === 1 ? "participant" : "participants"}
             </span>
 
-            <span>
+            <span className="xr-metric">
+              {mode === "global" && <XAnimatedIcon name="glowing-star" size={20}/>}
               {mode === "global"
                 ? "Xmas Score"
                 : "Invited friends"}
             </span>
           </div>
 
-          {entries.length > 0 ? (
+          {visibleEntries.length > 0 ? (
             <div className="xr-podium">
               {[2, 1, 3].map((position) => (
                 <PodiumPlayer
@@ -415,15 +430,12 @@ export default function RankingPage({
                     (entry) => entry.rank === position
                   )}
                   mode={mode}
+                  onSelect={select}
                 />
               ))}
             </div>
           ) : (
-            <div className="xr-empty">
-              <XAnimatedIcon name="trophy" size={64}/>
-              <h2>The season begins</h2>
-              <p>No public participants yet.</p>
-            </div>
+            <XEmptyState title="The season begins" description="No public participants yet."/>
           )}
 
           {leaderboard.length > 0 && (
@@ -442,6 +454,7 @@ export default function RankingPage({
                     key={entry.publicId}
                     entry={entry}
                     mode={mode}
+                    onSelect={select}
                   />
                 ))}
               </div>
@@ -471,11 +484,10 @@ export default function RankingPage({
             </section>
           )}
 
-          {(!me || !entries.some((entry) => entry.isMe)) && (
           <section className="xr-section">
             <h2>Your position</h2>
 
-            {me ? (
+            {isPublic && me ? (
               <div className="xr-your-position">
                 <strong className="xr-your-rank">
                   #{me.rank}
@@ -504,7 +516,7 @@ export default function RankingPage({
               </div>
             ) : (
               <div className="xr-hidden-profile">
-                <XIcon name="shield" size={25} />
+                <XAnimatedIcon name="lock" size={32}/>
 
                 <div>
                   <strong>
@@ -523,18 +535,19 @@ export default function RankingPage({
             )}
           </section>
 
-          )}
-
           <button
             type="button"
             className="xr-refresh"
             disabled={loadingMore}
-            onClick={() => setRetry((value) => value + 1)}
+            onClick={() => { haptic("tap"); setRetry((value) => value + 1); }}
           >
             Refresh ranking
           </button>
         </>
       )}
+      <XSheet open={!!selected && !loading && !error} onClose={() => setSelectedId(null)} title="Participant">
+        {selected && <div className="xr-detail"><RankingAvatar photoUrl={selected.photoUrl} size={84}/><h2>{getDisplayName(selected)}</h2>{selected.badgeCode && <div className="xr-detail-badge"><XAchievement code={selected.badgeCode} size={26}/>{selected.badgeTitle}</div>}<dl><div><dt>Position ({mode === "global" ? "Global" : "Referrals"})</dt><dd>#{selected.rank}</dd></div><div><dt>Xmas Score</dt><dd>{numberFormatter.format(selected.score)}</dd></div><div><dt>Referrals</dt><dd>{numberFormatter.format(selected.referrals)}</dd></div></dl></div>}
+      </XSheet>
     </section>
   );
 }
