@@ -1,55 +1,80 @@
 import { useEffect, useRef, useState } from 'react';
-import Lottie from 'lottie-react';
-import type { LottieRefCurrentProps } from 'lottie-react';
+import type { AnimationItem } from 'lottie-web';
 
 export default function XGiftPlayer({ path }: { path: string }) {
-  const [data, setData] = useState<object | null>(null);
+  const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
-  const [status, setStatus] = useState('Loading JSON');
-  const [failed, setFailed] = useState(false);
-  const ref = useRef<LottieRefCurrentProps>(null);
-  const debug = true;
+  const [status, setStatus] = useState('Starting');
   useEffect(() => {
     const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 8000);
+    let disposed = false;
+    let finished = false;
+    let animation: AnimationItem | undefined;
+    let poll = 0;
+    let deadline = 0;
+    let started = false;
+    const report = (message: string) => {
+      if (!disposed) { setStatus(message); console.info('[Gift animation]', path, message); }
+    };
+    const clearTimers = () => { window.clearInterval(poll); window.clearTimeout(deadline); };
+    const stop = (message: string) => {
+      if (disposed || finished) return;
+      finished = true;
+      clearTimers();
+      controller.abort();
+      setReady(false);
+      report(message);
+      try { animation?.destroy(); } catch (error) { console.warn('[Gift animation] cleanup', error); }
+      animation = undefined;
+    };
+    const start = () => {
+      if (disposed || finished || started || !animation?.isLoaded) return;
+      started = true;
+      clearTimers();
+      try {
+        animation.goToAndPlay(0, true);
+        setReady(true);
+        report('Playing');
+        deadline = window.setTimeout(() => stop('Playback timeout'), 15000);
+      } catch (error) { stop(`Playback error: ${String(error)}`); }
+    };
+    setReady(false);
+    report('Fetching JSON');
+    deadline = window.setTimeout(() => stop('JSON request timeout'), 8000);
     async function load() {
       try {
         const response = await fetch(path, { signal: controller.signal });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const value = await response.json();
-        if (!value || !Array.isArray(value.layers) || !Number.isFinite(value.fr) || value.fr <= 0 || !Number.isFinite(value.op) || value.op <= 0) throw new Error('Invalid animation');
-        if (!controller.signal.aborted) { setData(value); setStatus('JSON loaded'); }
-      } catch (error) {
-        setStatus(controller.signal.aborted ? 'Request aborted or timed out' : String(error));
-        console.warn('[Gift animation]', error);
-      } finally { window.clearTimeout(timeout); }
+        report(`HTTP ${response.status}; parsing JSON`);
+        const data = await response.json();
+        if (disposed || finished) return;
+        if (!data || !Array.isArray(data.layers) || !Number.isFinite(data.fr) || data.fr <= 0 || !Number.isFinite(data.ip) || !Number.isFinite(data.op) || data.op <= data.ip) throw new Error('Invalid animation JSON');
+        clearTimers();
+        report('JSON loaded; importing lottie-web');
+        deadline = window.setTimeout(() => stop('Player initialization timeout'), 10000);
+        const { default: lottie } = await import('lottie-web');
+        if (disposed || finished) return;
+        if (!host.current) throw new Error('Missing animation container');
+        report('Creating SVG renderer');
+        animation = lottie.loadAnimation({ container: host.current, renderer: 'svg', loop: false, autoplay: false, animationData: data, rendererSettings: { preserveAspectRatio: 'xMidYMid meet' } });
+        animation.addEventListener('DOMLoaded', start);
+        animation.addEventListener('data_failed', () => stop('Lottie data failed'));
+        animation.addEventListener('error', () => stop('Lottie renderer error'));
+        animation.addEventListener('complete', () => stop('Completed'));
+        poll = window.setInterval(start, 100);
+        start();
+      } catch (error) { if (!disposed && !finished) stop(String(error)); }
     }
     void load();
-    return () => { controller.abort(); window.clearTimeout(timeout); };
+    return () => {
+      disposed = true;
+      controller.abort();
+      clearTimers();
+      try { animation?.destroy(); } catch (error) { console.warn('[Gift animation] cleanup', error); }
+    };
   }, [path]);
-  useEffect(() => {
-    if (!data) return;
-    let elapsed = 0;
-    const timer = window.setInterval(() => {
-      elapsed += 100;
-      const animation = ref.current?.animationItem;
-      if (animation?.isLoaded) {
-        window.clearInterval(timer);
-        setReady(true);
-        setStatus('Playing');
-        animation.goToAndPlay(0, true);
-      } else if (elapsed >= 5000) {
-        window.clearInterval(timer);
-        setFailed(true);
-        setStatus('Renderer not ready');
-      }
-    }, 100);
-    return () => window.clearInterval(timer);
-  }, [data]);
   return <>
-    {data && !failed && <div className={`xga-player${ready ? ' xga-ready' : ''}`} aria-hidden="true">
-      <Lottie lottieRef={ref} animationData={data} renderer="svg" loop={false} autoplay={false} onComplete={() => {setReady(false); setStatus('Completed');}} onDataFailed={() => {setReady(false); setFailed(true); setStatus('Lottie data failed');}} style={{width:'100%',height:'100%'}} />
-    </div>}
-    {debug && <small style={{position:'absolute',bottom:0,left:0,right:0,zIndex:2,background:'#111',color:'#fff',fontSize:10,overflowWrap:'anywhere'}}>{status}</small>}
+    <div ref={host} className={`xga-player${ready ? ' xga-ready' : ''}`} aria-hidden="true" />
+    <small style={{position:'absolute',bottom:0,left:0,right:0,zIndex:2,background:'#111',color:'#fff',fontSize:10,overflowWrap:'anywhere',pointerEvents:'none'}}>{status}</small>
   </>;
 }
