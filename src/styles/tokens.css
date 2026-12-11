@@ -72,6 +72,22 @@
     --radius-card: 16px;
     --radius-control: 12px;
 
+    /* Shared layout and controls */
+    --layout-max: 600px;
+    --layout-gutter: var(--space-4);
+    --section-gap: var(--space-6);
+    --touch-target: 44px;
+    --nav-height: 60px;
+    --nav-offset: 10px;
+    --nav-max-width: 360px;
+    --z-navigation: 100;
+    --z-floating-actions: 10;
+    --color-on-gold: #151a16;
+    --color-nav-glass: rgba(28, 38, 32, .92);
+    --color-nav-indicator: rgba(255, 255, 255, .065);
+    --color-scrim: rgba(0, 0, 0, .6);
+    --ease-spring: cubic-bezier(.22, 1, .36, 1);
+
     /* Motion */
 
     --duration-fast: 150ms;

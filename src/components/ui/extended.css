@@ -8,10 +8,10 @@ button.x-list-row {cursor:pointer;}
 .x-list-text {display:flex;flex:1;min-width:0;flex-direction:column;gap:4px;overflow-wrap:anywhere;}
 .x-list-text strong {font-size:var(--font-body);font-weight:600;}
 .x-list-text small {font-size:var(--font-footnote);color:var(--color-text-muted);}
-.x-sheet {position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:600px;max-height:calc(100dvh - var(--safe-top,0px));padding:0;border:0;border-radius:var(--radius-extra-large) var(--radius-extra-large) 0 0;background:var(--color-surface-raised);color:var(--color-text);overflow:auto;}
-.x-sheet::backdrop {background:rgba(0,0,0,.6);}
+.x-sheet {position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:var(--layout-max);max-height:calc(100dvh - var(--safe-top,0px));padding:0;border:0;border-radius:var(--radius-extra-large) var(--radius-extra-large) 0 0;background:var(--color-surface-raised);color:var(--color-text);overflow:auto;overscroll-behavior:contain;}
+.x-sheet::backdrop {background:var(--color-scrim);}
 .x-sheet-body {padding:var(--space-4);padding-bottom:calc(var(--space-6) + var(--safe-bottom,0px));}
 .x-sheet-handle {width:36px;height:4px;border-radius:999px;background:var(--color-text-muted);margin:0 auto 16px;}
 .x-sheet header {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;}
 .x-sheet h2 {font-size:var(--font-title-secondary);}
-.x-sheet header button {width:44px;height:44px;flex:none;border:0;border-radius:50%;background:var(--color-surface);font-size:24px;cursor:pointer;}
+.x-sheet header button {width:var(--touch-target);height:var(--touch-target);flex:none;border:0;border-radius:50%;background:var(--color-surface);font-size:24px;cursor:pointer;}

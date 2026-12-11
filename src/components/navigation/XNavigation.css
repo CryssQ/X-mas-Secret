@@ -1,18 +1,18 @@
 .x-navigation {
     --nav-padding: 4px;
-    --nav-height: 60px;
+
 
     position: fixed;
-    z-index: 100;
+    z-index: var(--z-navigation);
 
     left: 50%;
-    bottom: calc(10px + var(--safe-bottom, 0px));
+    bottom: calc(var(--nav-offset) + var(--safe-bottom, 0px));
 
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
 
     width: calc(100% - 32px);
-    max-width: 360px;
+    max-width: var(--nav-max-width);
     height: var(--nav-height);
 
     padding: var(--nav-padding);
@@ -20,7 +20,7 @@
     border: 1px solid rgba(255, 255, 255, .1);
     border-radius: 999px;
 
-    background: rgba(28, 38, 32, .92);
+    background: var(--color-nav-glass);
 
     -webkit-backdrop-filter: blur(24px) saturate(150%);
     backdrop-filter: blur(24px) saturate(150%);
@@ -45,11 +45,11 @@
     width: calc((100% - var(--nav-padding) * 2) / 4);
 
     border-radius: 999px;
-    background: rgba(255, 255, 255, .065);
+    background: var(--color-nav-indicator);
 
     pointer-events: none;
 
-    transition: transform 280ms cubic-bezier(.22, 1, .36, 1);
+    transition: transform 280ms var(--ease-spring);
 }
 
 /* Navigation item */
@@ -65,7 +65,7 @@
 
     gap: 3px;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--touch-target);
 
     padding: 4px 2px;
 
@@ -165,7 +165,7 @@
 
 /* Small screens */
 
-@media (max-width: 360px) {
+@media (max-width: 600px) {
     .x-navigation {
         width: calc(100% - 24px);
     }

@@ -25,3 +25,10 @@ dist-ssr
 
 .vercel
 .env*
+
+# External resources
+/crossgram/
+/asset-review/
+
+# Local archives
+/*.zip

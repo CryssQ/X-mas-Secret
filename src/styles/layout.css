@@ -1,15 +1,15 @@
 .app {
   width: 100%;
-  max-width: 600px;
+  max-width: var(--layout-max);
   min-height: 100dvh;
   margin: 0 auto;
 
   padding-top: var(--safe-top);
-  padding-bottom: calc(86px + var(--safe-bottom, 0px));
+  padding-bottom: calc(var(--nav-height) + var(--nav-offset) + var(--space-4) + var(--safe-bottom, 0px));
 }
 
 .content {
-  padding: 16px;
+  padding: var(--layout-gutter);
 }
 
 

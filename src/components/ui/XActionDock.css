@@ -1,0 +1,25 @@
+/* Place inside a position:relative Home hero, below the app safe area. */
+.x-action-dock {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-end: var(--space-3);
+  z-index: var(--z-floating-actions);
+  display: flex;
+  gap: var(--space-2);
+}
+.x-action-dock__button {
+  display: grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface-glass);
+  color: var(--color-gold);
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+  backdrop-filter: blur(var(--blur-glass));
+}
+.x-action-dock__button > span { display: grid; place-items: center; }
+.x-action-dock__button:focus-visible { outline-offset: 2px; }

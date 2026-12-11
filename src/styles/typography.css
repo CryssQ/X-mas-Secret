@@ -35,11 +35,11 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .section-heading h2 {
-  margin-top: 4px;
+  margin-top: var(--space-1);
   font-size: var(--font-title-secondary);
   font-weight: 650;
   letter-spacing: -.5px;
