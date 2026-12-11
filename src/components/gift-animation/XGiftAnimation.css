@@ -1,0 +1,5 @@
+.xga{position:relative;width:100%;height:100%;display:grid;place-items:center;isolation:isolate;overflow:hidden}
+.xga>img{width:100%;height:100%;object-fit:contain;display:block}
+.xga-player{position:absolute;inset:0;opacity:0;pointer-events:none}
+.xga-player.xga-ready{opacity:1}
+.xga:has(.xga-ready)>img{visibility:hidden}

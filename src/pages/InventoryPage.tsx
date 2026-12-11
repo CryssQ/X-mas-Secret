@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import XGiftAnimation from '../components/gift-animation/XGiftAnimation';
 import XSheet from '../components/ui/XSheet';
 import './InventoryPage.css';
 
@@ -50,6 +51,6 @@ export default function InventoryPage({onOpenHome}: {onOpenHome: () => void}) {
       {items.length===0 ? <div className="xi-empty"><h2>Your collection is empty</h2><p>Open your free daily gift to get your first ornament.</p><button className="xi-action" onClick={onOpenHome}>Go to Home</button></div> : visible.length===0 ? <p className="xi-muted">No ornaments of this rarity.</p> : <div className="xi-grid">{visible.map(g=><button key={g.id} className={`xi-gift xi-${g.rarity}`} onClick={()=>setSelected(g)}><div className="xi-art"><GiftImage gift={g}/></div><strong>{g.title}</strong><small>#{g.serialNumber}</small><span>{g.rarity}</span></button>)}</div>}
       {items.length===100 && <p className="xi-muted">Showing the latest 100 items. Collection progress reflects loaded items.</p>}
     </>}
-    <XSheet open={selected!==null} onClose={()=>setSelected(null)} title={selected?.title||'Ornament'}>{selected&&<div className={`xi-detail xi-${selected.rarity}`}><div className="xi-detail-art"><GiftImage gift={selected}/></div><p className="xi-rarity">{selected.rarity}</p><p>{detail?.description}</p><dl><dt>Serial number</dt><dd>#{selected.serialNumber}</dd><dt>Collection</dt><dd>{detail?.collection||'—'}</dd><dt>Edition</dt><dd>{selected.editionLimit??'Unlimited'}</dd><dt>Received</dt><dd>{selected.issuedAt ? new Date(selected.issuedAt).toLocaleDateString('en-GB') : '—'}</dd></dl><p className="xi-muted">An in-game XMAS SECRET ornament, not a transferable Telegram Gift.</p></div>}</XSheet>
+    <XSheet open={selected!==null} onClose={()=>setSelected(null)} title={selected?.title||'Ornament'}>{selected&&<div className={`xi-detail xi-${selected.rarity}`}><div className="xi-detail-art"><XGiftAnimation key={selected.id} imagePath={selected.imagePath} title={selected.title}/></div><p className="xi-rarity">{selected.rarity}</p><p>{detail?.description}</p><dl><dt>Serial number</dt><dd>#{selected.serialNumber}</dd><dt>Collection</dt><dd>{detail?.collection||'—'}</dd><dt>Edition</dt><dd>{selected.editionLimit??'Unlimited'}</dd><dt>Received</dt><dd>{selected.issuedAt ? new Date(selected.issuedAt).toLocaleDateString('en-GB') : '—'}</dd></dl><p className="xi-muted">An in-game XMAS SECRET ornament, not a transferable Telegram Gift.</p></div>}</XSheet>
   </section>;
 }

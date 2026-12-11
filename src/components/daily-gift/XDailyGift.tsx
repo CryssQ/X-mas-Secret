@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import './XDailyGift.css';
+import XGiftAnimation from '../gift-animation/XGiftAnimation';
 
 type Ornament = {
   id: string;
@@ -177,27 +178,11 @@ export default function XDailyGift() {
 
       {/* Gift / Ornament image */}
       <div className="xdg-art">
-        <img
+        <XGiftAnimation
           key={reward?.id ?? 'daily-gift'}
-          src={
-            reward
-              ? reward.imagePath || '/assets/brand/symbol.svg'
-              : '/assets/gifts/daily-secret.webp'
-          }
-          alt={
-            reward
-              ? reward.title
-              : 'Christmas gift'
-          }
-          draggable={false}
-          onError={(e) => {
-            const img = e.currentTarget;
-            const fallback = '/assets/brand/symbol.svg';
-
-            if (img.getAttribute('src') !== fallback) {
-              img.src = fallback;
-            }
-          }}
+          imagePath={reward ? reward.imagePath : '/assets/gifts/daily-secret.webp'}
+          title={reward ? reward.title : 'Christmas gift'}
+          play={Boolean(reward) || busy}
         />
       </div>
 
