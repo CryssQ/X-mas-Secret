@@ -1,0 +1,7 @@
+.xr-code{display:grid;gap:12px;margin-top:20px;padding:0 2px}
+.xr-code label{font-size:17px;font-weight:600;color:var(--text,#f2eee5)}
+.xr-code input{box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:12px 14px;border:1px solid #d4b87a26;border-radius:12px;background:#171e1a;color:#f2eee5;font:inherit;font-size:16px;outline:none}
+.xr-code input:focus-visible{border-color:#d4b87a}
+.xr-code input::placeholder{color:#929a95}
+.xr-code p{margin:0;font-size:13px;line-height:1.4}
+.xr-note{color:#929a95}.xr-success{color:#8fc7a3}

@@ -1,3 +1,4 @@
+import XRedeemCode from "../components/ui/XRedeemCode";
 import { useAnimatedScore } from "../hooks/useAnimatedScore";
 import XQuests, {type QuestDestination} from "../components/quests/XQuests";
 
@@ -182,7 +183,7 @@ export default function ProfilePage({
         <button className="xp-row" onClick={() => openSheet("quests")}><span className="xp-row-icon"><XIcon name="quests" size={22} strokeWidth={1.5}/></span><span className="xp-row-label">Quests</span><XIcon name="chevron" size={16}/></button>
         <button className="xp-row" onClick={() => openSheet("privacy")}><span className="xp-row-icon"><XIcon name="shield" size={22} strokeWidth={1.5}/></span><span className="xp-row-label">Privacy</span><span className="xp-row-value">{user.isPublic ? "Public" : "Private"}</span><XIcon name="chevron" size={16}/></button>
       </div>
-      <XSheet open={sheet === "account"} onClose={closeSheet} title="Account information">{sheet === "account" && <div className="xp-group"><ProfileRow icon="identity" label="Secret ID" value={user.secretId}/></div>}</XSheet>
+      <XSheet open={sheet === "account"} onClose={closeSheet} title="Account information">{sheet === "account" && <div className="xp-sheet-stack"><div className="xp-group"><ProfileRow icon="identity" label="Secret ID" value={user.secretId}/></div><XRedeemCode/></div>}</XSheet>
       <XSheet open={sheet === "quests"} onClose={closeSheet} title="Quests" headerAction={<button type="button" className="xq-history-button" aria-label="Reward history" aria-pressed={questHistory} onClick={()=>setQuestHistory(v=>!v)}><XIcon name="history" size={22}/></button>}>{sheet === "quests" && <XQuests onNavigate={target=>{setSheet(null);onQuestNavigate(target);}} onScoreChange={onScoreChange} historyOpen={questHistory} onHistoryChange={setQuestHistory}/>}</XSheet>
       <XSheet open={sheet === "achievements"} onClose={closeSheet} title={activeAchievement?.name ?? "Achievements"}>
       {sheet === "achievements" && !activeAchievement && <div className="xp-sheet-stack">
