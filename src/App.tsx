@@ -1,4 +1,4 @@
-import { XEffect, XLoading } from './components/motion';
+import { XLoading } from './components/motion';
 import { haptic } from './hooks/useHaptic';
 
 import { useEffect, useRef, useState } from "react";
@@ -19,7 +19,7 @@ import { XAsset } from "./components/assets";
 import { ASSETS } from "./config/assets";
 import { ACHIEVEMENTS } from "./config/achievements";
 
-import { XSheet } from "./components/ui";
+import SecretQuestReveal from "./components/SecretQuestReveal";
 import { QUEST_BADGE_EVENT } from "./lib/questEvents";
 import "./styles/secret-badge.css";
 import type { UserBadge, User, ReferralMilestone, ProfileSettings, ProfilePatch } from "./types";
@@ -483,16 +483,8 @@ function App() {
 
       <XWelcome open={rankingPrompt} busy={joiningRanking} error={joinError}
         onJoin={() => void joinRanking()} onPrivate={dismissRankingPrompt} />
-      <XSheet open={secretUnlocked} onClose={() => setSecretUnlocked(false)} title="Secret Badge Unlocked">
-        {secretUnlocked && <div className="xs-secret-unlock">
-          <div className="xs-secret-art"><img src={ASSETS.badges.tree_whisperer} alt="Tree Whisperer"/><XEffect name="achievement" trigger={1}/></div>
-          <h2>Tree Whisperer</h2>
-          <p>The tree listens to those who believe.</p>
-          <strong>Quest completed</strong>
-          <p>+25 Xmas Score — reward available when Quests opens.</p>
-          <button type="button" className="xs-secret-continue" onClick={() => setSecretUnlocked(false)}>Continue</button>
-        </div>}
-      </XSheet>
+      {secretUnlocked && <SecretQuestReveal onClose={() => setSecretUnlocked(false)} />}
+
       <XNavigation
         activeTab={tab}
         onTabChange={(next) => { if (!settingsBusy && next !== tab) { haptic("selection"); setTab(next); } }}
