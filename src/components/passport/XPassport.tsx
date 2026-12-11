@@ -1,4 +1,5 @@
-import { questEvent } from "../../lib/questEvents";
+import { exportReverse } from "./exportReverse";
+import { questEvent, discoverHiddenStar } from "../../lib/questEvents";
 import { useEffect, useRef, useState } from 'react';
 import type { User } from '../../types';
 import XSheet from '../ui/XSheet';
@@ -10,6 +11,10 @@ import { XIcon } from '../icons';
 export default function XPassport({user,globalRank,openRequest=0}: {user: User; globalRank: number | null;openRequest?:number}) {
   const [open,setOpen]=useState(false);
   const [reverse,setReverse]=useState(false);
+  const unlocked=user.badges.some(b=>b.code==='hidden_star');
+  const reverseRoot=useRef<HTMLDivElement>(null);
+  async function onDiscover(angle:number){await discoverHiddenStar(angle);}
+
   const swipe=useRef<{x:number;y:number;id:number}|null>(null);
   function flip(next:boolean){if(busy || next===reverse)return;setReverse(next);haptic("tap");}
 
@@ -27,7 +32,7 @@ export default function XPassport({user,globalRank,openRequest=0}: {user: User; 
   const [action,setAction]=useState<'save'|'story'>('story');
   const inFlight=useRef(false);
   const generation=useRef(0);
-  useEffect(()=>{generation.current++;setMediaUrl('');},[open,named,user]);
+  useEffect(()=>{generation.current++;setMediaUrl('');},[open,named,user,reverse]);
   const early=user.badges.some(b=>b.code==='early_bird');
   const [citizen,setCitizen]=useState('');
   const [photo,setPhoto]=useState<HTMLImageElement|null>(null);
@@ -78,14 +83,14 @@ export default function XPassport({user,globalRank,openRequest=0}: {user: User; 
     text('Every Christmas has a secret.   •   @xmas_secret_bot',76,935,28,'#d4b87a','400',1420);
   },[open,named,user,early,citizen,photo,includePhoto,includeUsername,globalRank]);
   async function prepare(next: 'save'|'story') {
-    if(reverse || !canvas.current || inFlight.current)return;
+    if((reverse&&!unlocked) || !canvas.current || inFlight.current)return;
     inFlight.current=true;
     const currentGeneration=generation.current;
     setError('');setAction(next);setBusy(true);
     try {
       let preparedUrl=mediaUrl;
       if(!preparedUrl){
-      const response=await fetch('/api/passport',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`tma ${telegram?.initData ?? ''}`},body:JSON.stringify({png:canvas.current.toDataURL('image/png').split(',')[1]})});
+      const response=await fetch('/api/passport',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`tma ${telegram?.initData ?? ''}`},body:JSON.stringify({side:reverse?'reverse':'front',png:reverse&&reverseRoot.current?await exportReverse(reverseRoot.current):canvas.current.toDataURL('image/png').split(',')[1]})});
       const raw=await response.text();
       let data;try{data=JSON.parse(raw);}catch{throw new Error(`Passport API returned HTTP ${response.status}, not JSON.`);}
       if(!response.ok||typeof data.token!=='string')throw new Error(data.error||`Passport API: HTTP ${response.status}`);
@@ -115,7 +120,7 @@ export default function XPassport({user,globalRank,openRequest=0}: {user: User; 
   return <section className="xp-section"><button className="xs-passport-entry" type="button" onClick={openPassport}><span className="xs-passport-mark"><XIcon name="identity" size={28} strokeWidth={1.5}/></span><span><strong>Xmas Passport</strong><small>Your seasonal identity</small></span><span aria-hidden="true">›</span></button><XSheet open={open} onClose={()=>{generation.current++;setOpen(false);}} title="Secret Passport"><div className="xs-passport-content"><div className="xp-flip-stage" onPointerDown={e=>{if(busy||!e.isPrimary||e.button!==0||(e.target instanceof Element && e.target.closest("[data-seal-control]")))return;swipe.current={x:e.clientX,y:e.clientY,id:e.pointerId};e.currentTarget.setPointerCapture(e.pointerId);}} onPointerCancel={()=>{swipe.current=null;}} onLostPointerCapture={()=>{swipe.current=null;}} onPointerUp={e=>{const start=swipe.current;swipe.current=null;if(!start||start.id!==e.pointerId)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)>=40&&Math.abs(dx)>Math.abs(dy)*1.5)flip(!reverse);}}>
       <div className={`xp-flip-card${reverse?' xp-is-reverse':''}`}>
         <div className="xp-flip-face" aria-hidden={reverse}><canvas ref={canvas} width={1580} height={1000} aria-label="Passport preview"/></div>
-        <div className="xp-flip-face xp-flip-back" aria-hidden={!reverse}><XPassportReverse active={open && reverse}/></div>
+        <div className="xp-flip-face xp-flip-back" ref={reverseRoot} aria-hidden={!reverse}><XPassportReverse active={open && reverse} unlocked={unlocked} onDiscover={onDiscover}/></div>
       </div>
-    </div><div className="xp-side-indicator" role="group" aria-label="Passport sides"><button type="button" aria-label="Front side" aria-pressed={!reverse} disabled={busy} onClick={()=>flip(false)}><span/></button><button type="button" aria-label="Reverse side" aria-pressed={reverse} disabled={busy} onClick={()=>flip(true)}><span/></button></div><button type="button" className="xs-passport-customize" aria-expanded={customize} onClick={()=>setCustomize(v=>!v)} disabled={busy}><span>Customize passport</span><span aria-hidden="true">{customize?'−':'+'}</span></button>{customize&&<div className="xs-passport-options">{[{label:'First name',checked:named,change:setNamed},{label:'Username',checked:includeUsername,change:setIncludeUsername},{label:'Avatar',checked:includePhoto,change:setIncludePhoto}].map(option=><label key={option.label}><span>{option.label}</span><input type="checkbox" role="switch" checked={option.checked} disabled={busy} onChange={e=>option.change(e.target.checked)}/></label>)}</div>}{photoLoading&&<p>Loading avatar…</p>}{includePhoto&&photoFailed&&<p>Avatar unavailable ({photoError}). Using brand symbol.</p>}<button className="xp-primary-button" disabled={reverse||!supported||busy||photoLoading||!citizen} onClick={()=>void prepare('story')}>{busy&&action==='story'?'Preparing…':'Share to Story'}</button><button className="xp-primary-button xs-passport-secondary" disabled={reverse||busy||photoLoading||!citizen} onClick={()=>void prepare('save')}>{busy&&action==='save'?'Preparing…':'Save Passport'}</button>{reverse&&<p>Reverse export is locked.</p>}<p className="xs-passport-note">Export creates a public image link for up to 24 hours. Only selected details are included.</p>{!supported&&<p>Stories require a supported Telegram client.</p>}{error&&<p role="alert">{error}</p>}</div></XSheet></section>;
+    </div><div className="xp-side-indicator" role="group" aria-label="Passport sides"><button type="button" aria-label="Front side" aria-pressed={!reverse} disabled={busy} onClick={()=>flip(false)}><span/></button><button type="button" aria-label="Reverse side" aria-pressed={reverse} disabled={busy} onClick={()=>flip(true)}><span/></button></div><button type="button" className="xs-passport-customize" aria-expanded={customize} onClick={()=>setCustomize(v=>!v)} disabled={busy}><span>Customize passport</span><span aria-hidden="true">{customize?'−':'+'}</span></button>{customize&&<div className="xs-passport-options">{[{label:'First name',checked:named,change:setNamed},{label:'Username',checked:includeUsername,change:setIncludeUsername},{label:'Avatar',checked:includePhoto,change:setIncludePhoto}].map(option=><label key={option.label}><span>{option.label}</span><input type="checkbox" role="switch" checked={option.checked} disabled={busy} onChange={e=>option.change(e.target.checked)}/></label>)}</div>}{photoLoading&&<p>Loading avatar…</p>}{includePhoto&&photoFailed&&<p>Avatar unavailable ({photoError}). Using brand symbol.</p>}<button className="xp-primary-button" disabled={(reverse&&!unlocked)||!supported||busy||(!reverse&&(photoLoading||!citizen))} onClick={()=>void prepare('story')}>{busy&&action==='story'?'Preparing…':'Share to Story'}</button><button className="xp-primary-button xs-passport-secondary" disabled={(reverse&&!unlocked)||busy||(!reverse&&(photoLoading||!citizen))} onClick={()=>void prepare('save')}>{busy&&action==='save'?'Preparing…':'Save Passport'}</button>{reverse&&!unlocked&&<p>Reverse export is locked.</p>}<p className="xs-passport-note">Export creates a public image link for up to 24 hours. Only selected details are included.</p>{!supported&&<p>Stories require a supported Telegram client.</p>}{error&&<p role="alert">{error}</p>}</div></XSheet></section>;
 }

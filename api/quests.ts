@@ -38,6 +38,15 @@ export default async function handler(req: VercelRequest,res: VercelResponse) {
         return res.status(200).json({success:true,member});
       } catch { return res.status(503).json({error:'CHANNEL_UNAVAILABLE'}); }
     }
+    if(req.body?.action==='hidden_star') {
+      const angle=req.body.angle;
+      if(typeof angle!=='number'||!Number.isFinite(angle)||Math.abs(angle)>5) return res.status(400).json({error:'INVALID_SEAL'});
+      const result=await sql`SELECT xs_hidden_star(${user.id},${angle}::double precision) AS unlocked`;
+      if(!result[0]?.unlocked) return res.status(409).json({error:'SEAL_UNAVAILABLE'});
+      const rows=await sql`SELECT q.code,q.title,'once' AS "periodKey",(SELECT sum(amount) FROM quest_rewards WHERE quest_code=q.code AND kind='score' AND delivery='claim') AS score,jsonb_build_object('code',b.code,'title',b.title,'description',b.description,'icon',b.icon,'category',b.category) AS badge FROM quests q JOIN badges b ON b.code=q.code JOIN user_badges ub ON ub.badge_code=b.code AND ub.user_id=${user.id} WHERE q.code='hidden_star'`;
+      if(!rows[0]) throw new Error('Missing hidden star badge');
+      return res.status(200).json({success:true,discovery:{...rows[0],score:Number(rows[0].score)}});
+    }
     if(req.body?.action==='claim') {
       const {questCode,periodKey}=req.body;
       if(typeof questCode!=='string'||! /^[a-z][a-z0-9_]{0,79}$/.test(questCode)||typeof periodKey!=='string'||! /^(once|\d{4}-\d{2}-\d{2})$/.test(periodKey)) return res.status(400).json({error:'INVALID_CLAIM'});

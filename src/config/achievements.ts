@@ -41,6 +41,7 @@ type AchievementConfig = {
 };
 
 export const ACHIEVEMENTS = {
+  hidden_star: {name:"Hidden Star",description:"Some secrets lie on the other side.",rarity:"legendary",image:ASSETS.badges.hidden_star,limited:false,secret:true},
   tree_whisperer: {
     name: "Tree Whisperer",
     description: "The tree listens to those who believe.",

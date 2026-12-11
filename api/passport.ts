@@ -87,6 +87,10 @@ export default async function handler(req: VercelRequest,res: VercelResponse){
     const auth=req.headers.authorization;
     const user=auth?.startsWith('tma ')?verifyTelegramInitData(auth.slice(4)):null;
     if(!user)return res.status(401).json({error:'Reopen the Mini App and try again.'});
+    if(req.body?.side==='reverse') {
+      const unlocked=await sql`SELECT 1 FROM user_quests WHERE user_id=${user.id} AND quest_code='hidden_star' AND period_key='once' AND completed_at IS NOT NULL`;
+      if(!unlocked.length)return res.status(403).json({error:'Reverse export is locked.'});
+    }
     const png=req.body?.png;
     if(typeof png!=='string'||!png.length)return res.status(400).json({error:'Missing PNG data'});
     if(png.length>4000000)return res.status(413).json({error:`PNG too large: ${png.length} Base64 characters (limit 4000000)`});

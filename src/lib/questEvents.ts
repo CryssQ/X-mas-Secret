@@ -13,3 +13,12 @@ export function questEvent(event: 'tree_tap'|'passport_open') {
       }
     }).catch(()=>{});
 }
+
+export async function discoverHiddenStar(angle:number):Promise<SecretDiscovery> {
+  const response=await fetch('/api/quests',{method:'POST',headers:{Authorization:`tma ${window.Telegram?.WebApp?.initData ?? ''}`,'Content-Type':'application/json'},body:JSON.stringify({action:'hidden_star',angle}),signal:AbortSignal.timeout(12000)});
+  const data=await response.json();
+  if(!response.ok||!data.success||data.discovery?.code!=='hidden_star'||!data.discovery.badge) throw new Error('Could not unlock the star. Try again.');
+  const discovery=data.discovery as SecretDiscovery;
+  window.dispatchEvent(new CustomEvent<SecretDiscovery>(QUEST_REVEAL_EVENT,{detail:discovery}));
+  return discovery;
+}
