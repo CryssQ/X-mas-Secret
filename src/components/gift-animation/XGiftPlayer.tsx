@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AnimationItem } from 'lottie-web';
 
-export default function XGiftPlayer({ path }: { path: string }) {
+export default function XGiftPlayer({ path, mode = "once", still = false }: { path: string; mode?: "once" | "loop" | "hold"; still?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
 
@@ -32,10 +32,11 @@ export default function XGiftPlayer({ path }: { path: string }) {
       started = true;
       clearTimers();
       try {
-        animation.goToAndPlay(0, true);
+        if (still) animation.goToAndStop(0, true);
+        else animation.goToAndPlay(0, true);
         setReady(true);
         report('Playing');
-        deadline = window.setTimeout(() => stop('Playback timeout'), 15000);
+        if (mode === 'once' && !still) deadline = window.setTimeout(() => stop('Playback timeout'), 15000);
       } catch (error) { stop(`Playback error: ${String(error)}`); }
     };
     setReady(false);
@@ -56,11 +57,11 @@ export default function XGiftPlayer({ path }: { path: string }) {
         if (disposed || finished) return;
         if (!host.current) throw new Error('Missing animation container');
         report('Creating SVG renderer');
-        animation = lottie.loadAnimation({ container: host.current, renderer: 'svg', loop: false, autoplay: false, animationData: data, rendererSettings: { preserveAspectRatio: 'xMidYMid meet' } });
+        animation = lottie.loadAnimation({ container: host.current, renderer: 'svg', loop: mode === "loop" && !still, autoplay: false, animationData: data, rendererSettings: { preserveAspectRatio: 'xMidYMid meet' } });
         animation.addEventListener('DOMLoaded', start);
         animation.addEventListener('data_failed', () => stop('Lottie data failed'));
         animation.addEventListener('error', () => stop('Lottie renderer error'));
-        animation.addEventListener('complete', () => stop('Completed'));
+        animation.addEventListener('complete', () => { if (mode === 'once' && !still) stop('Completed'); });
         poll = window.setInterval(start, 100);
         start();
       } catch (error) { if (!disposed && !finished) stop(String(error)); }
@@ -72,6 +73,6 @@ export default function XGiftPlayer({ path }: { path: string }) {
       clearTimers();
       try { animation?.destroy(); } catch (error) { console.warn('[Gift animation] cleanup', error); }
     };
-  }, [path]);
+  }, [path, mode, still]);
   return <div ref={host} className={`xga-player${ready ? ' xga-ready' : ''}`} aria-hidden="true" />;
 }

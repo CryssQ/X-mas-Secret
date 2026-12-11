@@ -15,3 +15,5 @@ button.x-list-row {cursor:pointer;}
 .x-sheet header {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;}
 .x-sheet h2 {font-size:var(--font-title-secondary);}
 .x-sheet header button {width:var(--touch-target);height:var(--touch-target);flex:none;border:0;border-radius:50%;background:var(--color-surface);font-size:24px;cursor:pointer;}
+
+.x-sheet{font-family:inherit;background:var(--color-surface-raised)}.x-sheet header h2{font-size:22px;font-weight:600;letter-spacing:-.4px}.x-sheet header button{width:44px;height:44px;box-shadow:none;border:0}.x-sheet header button:focus:not(:focus-visible){outline:none}

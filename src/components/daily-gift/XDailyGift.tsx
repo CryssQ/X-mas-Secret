@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import './XDailyGift.css';
+import XTgs from '../gift-animation/XTgs';
 import XGiftAnimation from '../gift-animation/XGiftAnimation';
 
 type Ornament = {
@@ -161,24 +162,9 @@ export default function XDailyGift({ active = true }: { active?: boolean }) {
       className="xdg"
       aria-label="Daily Secret"
     >
-      {/* Header */}
-      <header className="xdg-header">
-        <span>DAILY SECRET</span>
-
-        <span>
-          {data
-            ? seconds > 0
-              ? 'Next gift'
-              : 'Available'
-            : error
-              ? 'Unavailable'
-              : 'Loading'}
-        </span>
-      </header>
-
       {/* Gift / Ornament image */}
       <div className={`xdg-art${reward ? " xdg-art-reward" : ""}${busy ? " xdg-art-busy" : ""}`}>
-        {reward ? <XGiftAnimation key={reward.id} imagePath={reward.imagePath} title={reward.title} play={active}/> : <img className={active ? 'xdg-present xdg-present-active' : 'xdg-present'} src="/assets/gifts/daily-secret.webp" alt="Christmas gift"/>}
+        {reward ? <XGiftAnimation key={reward.id} imagePath={reward.imagePath} title={reward.title} play={active}/> : <XTgs path="/assets/gifts/daily-secret.tgs" title="Christmas gift" active={active} mode="loop"/>}
       </div>
 
       {/* Title */}

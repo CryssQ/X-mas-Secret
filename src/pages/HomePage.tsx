@@ -1,4 +1,4 @@
-import { memo, useEffect, useState, lazy, Suspense } from "react";
+import { memo, useEffect, useState } from "react";
 import { XIcon } from "../components/icons";
 import { XAsset } from "../components/assets";
 import { ASSETS } from "../config/assets";
@@ -8,19 +8,7 @@ import XSheet from "../components/ui/XSheet";
 import "./HomePage.css";
 import "../components/gift-animation/XGiftAnimation.css";
 
-const TreePlayer = lazy(() => import("../components/gift-animation/XGiftPlayer"));
-
-function TreeArt() {
-  const [reduced, setReduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(media.matches);
-    media.addEventListener?.("change", update);
-    return () => media.removeEventListener?.("change", update);
-  }, []);
-  if (import.meta.env.DEV) return <div className="home-tree-art xga"><img src="/asset-review/telegram/static/tree.webp" alt=""/>{!reduced && <Suspense fallback={null}><TreePlayer path="/asset-review/telegram/emoji/tree.json"/></Suspense>}</div>;
-  return <img className="home-tree-art" src="/assets/illustrations/christmas-tree.svg" alt=""/>;
-}
+import XTgs from "../components/gift-animation/XTgs";
 
 type HomePageProps = {
   score: number;
@@ -102,23 +90,18 @@ const SeasonCard = memo(function SeasonCard() {
         {/* Season illustration */}
 
         <div className="home-season-art">
-          <XAsset
-            src={ASSETS.illustrations.preseasonGift}
-            fallback={ASSETS.brand.symbol}
-            className="home-season-image"
-            fit="contain"
-          />
+          <XTgs path="/assets/illustrations/christmas-tree.tgs" title="Christmas tree" mode="loop"/>
         </div>
 
         {/* Season description */}
 
         <div className="home-season-copy">
-          <h2>Christmas is coming.</h2>
+          <h2>Your Christmas Tree</h2>
 
           <p>
             {countdown.started
               ? "Christmas Day is here."
-              : "Christmas release · December 25"}
+              : "Available on December 25"}
           </p>
         </div>
 
@@ -190,10 +173,6 @@ export default function HomePage({score, referrals, achievements, onOpenProfile,
       ]}/>
       <SeasonCard/>
     </div>
-    <section className="home-tree">
-      <TreeArt/>
-      <div><span className="home-tree-tag">Coming at release</span><h2>Your Christmas Tree</h2><p>Collect ornaments now. Decorate when the feature launches.</p></div>
-    </section>
     <button type="button" className="home-collection" onClick={onOpenCollection}>
       <img src="/assets/ornaments/genesis/xmas-stocking.webp" alt="" loading="lazy"/>
       <span className="home-collection-copy"><strong>Genesis Collection</strong><small>{progress && progress.total ? `${progress.owned} of ${progress.total} types collected${progress.limited ? " (loaded items)" : ""}` : "Explore your ornaments"}</small>{progress && progress.total>0 && <span className="home-progress" role="progressbar" aria-label="Collection progress" aria-valuenow={progress.owned} aria-valuemax={progress.total} aria-valuemin={0}><span style={{width:`${100*progress.owned/progress.total}%`}}/></span>}</span><XIcon name="chevron" size={16}/>

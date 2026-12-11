@@ -1,0 +1,20 @@
+[33mcommit c082c94b267bfde5bedd51a0a101161098ce217c[m[33m ([m[1;36mHEAD -> [m[1;32mmain[m[33m)[m
+Author: CryssQ <stasromaniuk20@gmail.com>
+Date:   Fri Dec 11 15:46:48 2026 +0200
+
+    fix: design foundation media queries
+
+ .gitignore                                |   7 [32m+++++++[m
+ .zip                                      | Bin [31m3988946[m -> [32m0[m bytes
+ DESIGN-FOUNDATION-15-2.md                 |   9 [32m+++++++++[m
+ crossgram                                 |   1 [32m+[m
+ src/components/navigation/XNavigation.css |  18 [32m+++++++++[m[31m---------[m
+ src/components/ui/XActionDock.css         |  25 [32m+++++++++++++++++++++++++[m
+ src/components/ui/XActionDock.tsx         |  24 [32m++++++++++++++++++++++++[m
+ src/components/ui/extended.css            |   6 [32m+++[m[31m---[m
+ src/styles/components.css                 |  22 [32m+++++++++++[m[31m-----------[m
+ src/styles/layout.css                     |   6 [32m+++[m[31m---[m
+ src/styles/tokens.css                     |  16 [32m++++++++++++++++[m
+ src/styles/typography.css                 |   4 [32m++[m[31m--[m
+ src/styles/utilities.css                  |   4 [32m++[m[31m--[m
+ 13 files changed, 112 insertions(+), 30 deletions(-)

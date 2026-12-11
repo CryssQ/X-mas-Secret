@@ -3,3 +3,5 @@
 .xga-player{position:absolute;inset:0;opacity:0;pointer-events:none}
 .xga-player.xga-ready{opacity:1}
 .xga:has(.xga-ready)>img{visibility:hidden}
+
+.xtgs-placeholder{display:grid;place-items:center;width:100%;height:100%;color:var(--color-gold);opacity:.55}.xtgs-placeholder img{width:100%;height:100%;object-fit:contain}.xtgs:has(.xga-ready) .xtgs-placeholder{visibility:hidden}.xtgs-tap{border:0;background:transparent;padding:0;cursor:pointer}.xga-player svg{width:100%;height:100%}

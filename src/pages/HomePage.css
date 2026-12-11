@@ -7,7 +7,7 @@
 .home-season-top .x-icon{width:14px;height:14px}
 .home-season-art{display:grid;place-items:center;height:clamp(150px,45vw,230px);overflow:hidden}
 .home-season-image{width:100%;height:100%;object-fit:contain;max-width:280px}
-.home-season-copy h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(29px,7vw,40px);font-weight:600;line-height:1.05;margin:0;color:var(--color-text)}
+.home-season-copy h2{font-family:inherit;font-size:26px;font-weight:600;line-height:1.05;margin:0;color:var(--color-text)}
 .home-season-copy p{font-size:13px;color:var(--color-text-secondary);margin:8px 0 0}
 .home-timer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:340px;width:100%;margin:6px auto 0}
 .home-timer-item{display:grid;gap:4px;border-inline-end:1px solid var(--color-border)}
@@ -23,3 +23,5 @@
 @media(max-width:360px){.home-tree-art.xga{width:64px;height:64px}}
 
 .home-tree-art{object-fit:contain}.home-gift-sheet .xdg{gap:12px;padding:0 0 4px}.home-page .x-sheet header button:focus:not(:focus-visible){outline:none;box-shadow:none}.home-page .x-sheet header button{border:0}.home-page .x-sheet header button:focus-visible{outline:2px solid var(--color-text-muted);outline-offset:2px;box-shadow:none}
+
+.home-season-art{height:clamp(190px,58vw,260px)}.home-season-art>.xtgs{max-width:260px}.home-season-copy h2{letter-spacing:-.7px;line-height:1.2}.home-season-top{letter-spacing:0}.home-hero{background:radial-gradient(ellipse at 50% 35%,#304b39 0%,#192820 48%,#101913 90%)}
