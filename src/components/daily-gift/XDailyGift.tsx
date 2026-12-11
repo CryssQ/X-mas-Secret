@@ -24,7 +24,7 @@ function headers() {
   };
 }
 
-export default function XDailyGift() {
+export default function XDailyGift({ active = true }: { active?: boolean }) {
   const [data, setData] = useState<Inventory | null>(null);
   const [reward, setReward] = useState<Ornament | null>(null);
   const [error, setError] = useState('');
@@ -177,12 +177,12 @@ export default function XDailyGift() {
       </header>
 
       {/* Gift / Ornament image */}
-      <div className="xdg-art">
+      <div className={`xdg-art${reward ? " xdg-art-reward" : ""}${busy ? " xdg-art-busy" : ""}`}>
         <XGiftAnimation
           key={reward?.id ?? 'daily-gift'}
           imagePath={reward ? reward.imagePath : '/assets/gifts/daily-secret.webp'}
           title={reward ? reward.title : 'Christmas gift'}
-          play={Boolean(reward) || busy}
+          play={active}
         />
       </div>
 
@@ -196,7 +196,7 @@ export default function XDailyGift() {
       {/* Description */}
       <p>
         {reward
-          ? `${reward.rarity} · #${reward.serialNumber}`
+          ? `${reward.rarity} · #${reward.serialNumber} · Added to your collection`
           : 'A free ornament every 24 hours.'}
       </p>
 

@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useState, lazy, Suspense } from "react";
 import { XIcon } from "../components/icons";
 import { XAsset } from "../components/assets";
 import { ASSETS } from "../config/assets";
@@ -6,6 +6,22 @@ import XDailyGift from "../components/daily-gift/XDailyGift";
 import XActionDock from "../components/ui/XActionDock";
 import XSheet from "../components/ui/XSheet";
 import "./HomePage.css";
+import "../components/gift-animation/XGiftAnimation.css";
+
+const TreePlayer = lazy(() => import("../components/gift-animation/XGiftPlayer"));
+
+function TreeArt() {
+  const [reduced, setReduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(media.matches);
+    media.addEventListener?.("change", update);
+    return () => media.removeEventListener?.("change", update);
+  }, []);
+  if (import.meta.env.DEV && !failed) return <div className="home-tree-art xga"><img src="/asset-review/telegram/static/tree.webp" alt="" onError={() => setFailed(true)}/>{!reduced && <Suspense fallback={null}><TreePlayer path="/asset-review/telegram/emoji/tree.json"/></Suspense>}</div>;
+  return <svg viewBox="0 0 100 100" className="home-tree-art" aria-hidden="true"><path d="M50 12 28 43H38L19 67H31L10 88H90L69 67H81L62 43H72Z" fill="#294337" stroke="#64816c"/><path d="M50 2 53 8 60 9 55 14 56 21 50 18 44 21 45 14 40 9 47 8Z" fill="#d4b87a"/><path d="M46 88h8v9h-8z" fill="#68543c"/></svg>;
+}
 
 type HomePageProps = {
   score: number;
@@ -176,7 +192,7 @@ export default function HomePage({score, referrals, achievements, onOpenProfile,
       <SeasonCard/>
     </div>
     <section className="home-tree">
-      <svg viewBox="0 0 100 100" className="home-tree-art" aria-hidden="true"><path d="M50 12 28 43H38L19 67H31L10 88H90L69 67H81L62 43H72Z" fill="#294337" stroke="#64816c"/><path d="M50 2 53 8 60 9 55 14 56 21 50 18 44 21 45 14 40 9 47 8Z" fill="#d4b87a"/><path d="M46 88h8v9h-8z" fill="#68543c"/></svg>
+      <TreeArt/>
       <div><span className="home-tree-tag">Coming at release</span><h2>Your Christmas Tree</h2><p>Collect ornaments now. Decorate when the feature launches.</p></div>
     </section>
     <button type="button" className="home-collection" onClick={onOpenCollection}>
@@ -184,7 +200,7 @@ export default function HomePage({score, referrals, achievements, onOpenProfile,
       <span className="home-collection-copy"><strong>Genesis Collection</strong><small>{progress && progress.total ? `${progress.owned} of ${progress.total} types collected${progress.limited ? " (loaded items)" : ""}` : "Explore your ornaments"}</small>{progress && progress.total>0 && <span className="home-progress" role="progressbar" aria-label="Collection progress" aria-valuenow={progress.owned} aria-valuemax={progress.total} aria-valuemin={0}><span style={{width:`${100*progress.owned/progress.total}%`}}/></span>}</span><XIcon name="chevron" size={16}/>
     </button>
     <button type="button" className="home-activity" onClick={onOpenProfile} aria-label="Open profile and activity">{[{label:"Xmas Score",value:score},{label:"Referrals",value:referrals},{label:"Achievements",value:achievements}].map(item=><span key={item.label}><strong>{item.value.toLocaleString("en-US")}</strong><small>{item.label}</small></span>)}</button>
-    <XSheet open={sheet === "gift"} onClose={()=>setSheet(null)} title="Daily Secret"><div className="home-gift-sheet">{giftVisited && <XDailyGift/>}</div></XSheet>
+    <XSheet open={sheet === "gift"} onClose={()=>setSheet(null)} title="Daily Secret"><div className="home-gift-sheet">{giftVisited && <XDailyGift active={sheet === "gift"}/>}</div></XSheet>
     <XSheet open={sheet === "quests"} onClose={()=>setSheet(null)} title="Quests"><div className="home-quests"><XIcon name="star" size={40}/><h2>Quests are coming</h2><p>Seasonal activities will appear here when the quest system is ready.</p></div></XSheet>
   </section>;
 }

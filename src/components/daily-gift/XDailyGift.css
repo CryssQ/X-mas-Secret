@@ -1,1 +1,15 @@
 .xdg{padding:20px;border:1px solid rgba(212,184,122,.18);border-radius:24px;background:radial-gradient(ellipse at 50% 15%,#263c2e 0%,#171e1a 65%);color:#f5f5f7;text-align:center;display:grid;gap:12px;min-width:0}.xdg-header,.xdg footer{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#b1b9b3}.xdg-header span:first-child{letter-spacing:.13em;color:#d4b87a;font-weight:600}.xdg-art{width:144px;height:144px;margin:0 auto;display:grid;place-items:center}.xdg-art img,.xdg-art>div{width:100%;height:100%;object-fit:contain}.xdg h2{font-size:23px;margin:0;line-height:1.2}.xdg p{margin:0;color:#b1b9b3;font-size:14px}.xdg-button{border:0;border-radius:14px;background:#d4b87a;color:#0b100e;font:inherit;font-weight:650;padding:14px;width:100%;font-variant-numeric:tabular-nums}.xdg-button:disabled{background:#222b25;color:#b1b9b3}.xdg footer{border-top:1px solid #ffffff12;padding-top:12px}.xdg-error{font-size:13px;color:#f0b4a8}.xdg-error button{color:#ead7a9;background:none;border:0;text-decoration:underline}
+
+/* 15.3.1 — gift presentation */
+.xdg-art{position:relative;isolation:isolate;width:min(100%,224px);height:224px;overflow:visible}
+.xdg-art::before{content:"";position:absolute;inset:-12px;z-index:-1;background:radial-gradient(ellipse,rgba(212,184,122,.22),rgba(56,94,66,.16) 42%,transparent 70%);pointer-events:none}
+.xdg-art::after{content:"";position:absolute;inset:10%;border-radius:50%;z-index:-1;box-shadow:0 0 50px rgba(212,184,122,.09);pointer-events:none}
+.xdg-art>.xga{animation:xdg-arrive 650ms cubic-bezier(.2,.75,.25,1) both}
+.xdg-art-reward>.xga{animation:xdg-reveal 550ms cubic-bezier(.2,.75,.25,1) both}
+.xdg h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;font-weight:600;line-height:1.1}
+.xdg p{line-height:1.5}.xdg-button{min-height:52px;border-radius:16px;transition:transform 150ms,background 150ms}.xdg-button:not(:disabled):active{transform:scale(.98)}
+.xdg footer{margin-top:4px;padding-top:16px}
+@keyframes xdg-arrive{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes xdg-reveal{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@media(max-width:360px){.xdg-art{height:180px;width:min(100%,180px)}}
+@media(prefers-reduced-motion:reduce){.xdg-art>.xga,.xdg-art-reward>.xga{animation:none}.xdg-button{transition:none}}
