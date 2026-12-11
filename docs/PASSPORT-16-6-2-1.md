@@ -1,0 +1,2 @@
+# Passport Reverse 16.6.2.1
+Replace the three passport files. No dependencies or SQL. Front canvas and export pipeline unchanged. Swipe horizontally or select either dot. Vertical scrolling remains enabled. Reverse export is deliberately locked until server-confirmed Hidden Star integration in 16.6.2.3. Seal is decorative until 16.6.2.2. Test front customization, save/share, swipe both directions, vertical scroll, reopen front, reduced motion, and reverse export disabled. Full production build and device tests required.
