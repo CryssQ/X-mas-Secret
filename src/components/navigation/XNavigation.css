@@ -9,7 +9,7 @@
     bottom: calc(10px + var(--safe-bottom, 0px));
 
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
 
     width: calc(100% - 32px);
     max-width: 360px;
@@ -42,7 +42,7 @@
     bottom: var(--nav-padding);
     left: var(--nav-padding);
 
-    width: calc((100% - var(--nav-padding) * 2) / 3);
+    width: calc((100% - var(--nav-padding) * 2) / 4);
 
     border-radius: 999px;
     background: rgba(255, 255, 255, .065);
@@ -67,7 +67,7 @@
     min-width: 0;
     min-height: 44px;
 
-    padding: 4px 8px;
+    padding: 4px 2px;
 
     border: none;
     border-radius: 999px;

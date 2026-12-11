@@ -10,6 +10,7 @@ import "./XNavigation.css";
 
 export type NavigationTab =
   | "home"
+  | "collection"
   | "profile"
   | "ranking";
 
@@ -31,6 +32,7 @@ const navigationItems: NavigationItem[] = [
     label: "Home",
     icon: "home",
   },
+  { id: "collection", label: "Collection", icon: "gift" },
   {
     id: "profile",
     label: "Profile",

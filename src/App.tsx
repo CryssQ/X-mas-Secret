@@ -4,6 +4,7 @@ import { Button } from "@telegram-apps/telegram-ui";
 
 import ProfilePage from "./pages/ProfilePage";
 import HomePage from "./pages/HomePage";
+import InventoryPage from "./pages/InventoryPage";
 import RankingPage from "./pages/RankingPage";
 
 import XNavigation, {
@@ -431,6 +432,8 @@ function App() {
             }
           />
         )}
+
+        {tab === "collection" && <InventoryPage onOpenHome={() => setTab("home")} />}
 
         {tab === "profile" && (
           <ProfilePage
