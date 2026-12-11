@@ -33,7 +33,11 @@ export default function XQuests({onScoreChange,historyOpen,onHistoryChange,onNav
  const [error,setError]=useState('');
  const [busy,setBusy]=useState<string|null>(null);
  const [filter,setFilter]=useState<'active'|'completed'>('active');
- const [notice,setNotice]=useState<{title:string;amount:number}|null>(null);
+ const [celebration,setCelebration]=useState<{key:string;amount:number}|null>(null);
+ const returnCheck=useRef(false);
+ const returnTimer=useRef<number|undefined>(undefined);
+ const animationTimer=useRef<number|undefined>(undefined);
+ const animationResolve=useRef<(()=>void)|null>(null);
 
  const clockOffset=useRef(0);
  const lock=useRef(false);
@@ -50,26 +54,44 @@ export default function XQuests({onScoreChange,historyOpen,onHistoryChange,onNav
   }catch(e){if(!c.signal.aborted&&active.current)setError(e instanceof Error?e.message:'Quests unavailable.');}
   finally{if(controller.current===c)controller.current=null;if(!c.signal.aborted&&active.current)setLoading(false);}
  },[]);
- useEffect(()=>{active.current=true;void load();return()=>{active.current=false;controller.current?.abort();controller.current=null;};},[load]);
+ useEffect(()=>{active.current=true;void load();return()=>{active.current=false;controller.current?.abort();controller.current=null;window.clearTimeout(returnTimer.current);window.clearTimeout(animationTimer.current);animationResolve.current?.();returnCheck.current=false;};},[load]);
  useEffect(()=>{if(!data?.nextResetAt||busy||loading||error)return;const now=Date.now()+(clockOffset.current||0);const ready=Date.parse(data.dailyReadyAt??'');const delay=Math.min(Date.parse(data.nextResetAt),Number.isFinite(ready)&&ready>now?ready:Infinity)-now;if(!Number.isFinite(delay))return;const timer=window.setTimeout(()=>{if(!lock.current)void load();},Math.max(1000,delay+500));return()=>window.clearTimeout(timer);},[data?.nextResetAt,data?.dailyReadyAt,busy,loading,error,load]);
  async function checkCommunity(){
-  if(lock.current||loading)return;lock.current=true;setBusy('community');setCommunityMessage('');
+  if(lock.current||controller.current)return;lock.current=true;setBusy('community');setCommunityMessage('');
   try {const result=await request('check_community',{action:'check_community'});if(!active.current)return;
-   if(result.member){haptic('success');await load();}else setCommunityMessage('Not subscribed yet. Join the channel, then check again.');
+   if(result.member){returnCheck.current=false;haptic('success');await load();}else setCommunityMessage('Not subscribed yet. You can check again.');
   }catch(e){if(active.current)setCommunityMessage(e instanceof Error?e.message:'Check unavailable.');}
   finally{lock.current=false;if(active.current)setBusy(null);}
  }
- function joinCommunity(){const url='https://t.me/xmas_secret';try{const app=window.Telegram?.WebApp;if(app?.openTelegramLink)app.openTelegramLink(url);else window.open(url,'_blank','noopener,noreferrer');}catch{setCommunityMessage('Open @xmas_secret in Telegram, then check again.');}}
+ function joinCommunity(){if(lock.current||loading)return;returnCheck.current=true;const url='https://t.me/xmas_secret';try{const app=window.Telegram?.WebApp;if(app?.openTelegramLink)app.openTelegramLink(url);else window.open(url,'_blank','noopener,noreferrer');}catch{setCommunityMessage('Open @xmas_secret in Telegram, then check again.');}void checkCommunity();}
  async function claim(q:Quest){
-  if(lock.current||loading||!claimable(q))return;lock.current=true;setBusy(keyOf(q));setError('');setNotice(null);
+  if(lock.current||loading||!claimable(q))return;lock.current=true;setBusy(keyOf(q));setError('');
   try{const result=await request('claim',{action:'claim',questCode:q.code,periodKey:q.periodKey});
    if(active.current&&Number.isFinite(result.score))scoreCallback.current(result.score);
-   if(active.current){setData(old=>old?{...old,quests:old.quests.map(item=>keyOf(item)===keyOf(q)?{...item,status:'claimed',pendingScore:0}:item)}:old);setNotice({title:q.title,amount:Number(result.awarded)||0});haptic('success');await load();}
+   if(active.current){
+    const amount=Number(result.awarded)||0;
+    haptic('success');setCelebration({key:keyOf(q),amount});
+    await new Promise<void>(resolve=>{animationResolve.current=resolve;animationTimer.current=window.setTimeout(resolve,window.matchMedia('(prefers-reduced-motion: reduce)').matches?650:1250);});
+    animationResolve.current=null;
+    if(!active.current)return;
+    setData(old=>old?{...old,quests:old.quests.map(item=>keyOf(item)===keyOf(q)?{...item,status:'claimed',pendingScore:0}:item)}:old);
+    setCelebration(null);await load();
+   }
   }catch(e){if(active.current){setError(e instanceof Error?e.message:'Claim failed.');haptic('error');}}
   finally{lock.current=false;if(active.current)setBusy(null);}
  }
- useEffect(()=>{if(!notice)return;const timer=window.setTimeout(()=>setNotice(null),4000);return()=>window.clearTimeout(timer);},[notice]);
- useEffect(()=>{const refresh=()=>{if(document.visibilityState==='visible'&&!lock.current&&!loading)void load();};document.addEventListener('visibilitychange',refresh);window.addEventListener('pageshow',refresh);return()=>{document.removeEventListener('visibilitychange',refresh);window.removeEventListener('pageshow',refresh);};},[load,loading]);
+ useEffect(()=>{
+  const refresh=()=>{
+   if(document.visibilityState!=='visible')return;
+   if(returnCheck.current){
+    window.clearTimeout(returnTimer.current);
+    const retry=()=>{if(!active.current||!returnCheck.current)return;if(lock.current||controller.current){returnTimer.current=window.setTimeout(retry,350);return;}returnCheck.current=false;void checkCommunity();};
+    returnTimer.current=window.setTimeout(retry,350);
+   }else if(!lock.current&&!loading)void load();
+  };
+  document.addEventListener('visibilitychange',refresh);window.addEventListener('pageshow',refresh);window.addEventListener('focus',refresh);
+  return()=>{document.removeEventListener('visibilitychange',refresh);window.removeEventListener('pageshow',refresh);window.removeEventListener('focus',refresh);};
+ });
  const historyGroups=useMemo(()=>{
   const groups=new Map<string,History[]>();
   const format=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Kyiv',day:'numeric',month:'long',year:'numeric'});
@@ -89,13 +111,14 @@ export default function XQuests({onScoreChange,historyOpen,onHistoryChange,onNav
   {loading&&!data&&<div className="xq-skeleton" role="status"><span className="xq-sr">Loading quests…</span><div className="xq-skeleton-bar"/>{[0,1,2].map(i=><div className="xq-skeleton-row" key={i} aria-hidden="true"><i/><span><b/><b/></span></div>)}</div>}
   {error&&<div className="xq-state" role="alert"><span>{error}</span><button type="button" disabled={loading||!!busy} onClick={()=>void load()}>Retry</button></div>}
   {data&&<>
-  <div className="xq-feedback" role="status">{notice&&<div className="xq-toast"><XIcon name="check" size={22} strokeWidth={1.6}/><div><strong>{notice.amount>0?'Reward claimed':'Reward confirmed'}</strong><small>{notice.title}</small></div>{notice.amount>0&&<b>+{notice.amount}<small>Score</small></b>}</div>}</div>
+
   {historyOpen?<section className="xq-group"><header><h3>Reward history</h3><button className="xq-back" type="button" onClick={()=>onHistoryChange(false)}>Back</button></header>{historyGroups.map(([date,items])=><div className="xq-history-day" key={date}><h4>{date}</h4><div className="xq-list">{items.map(h=><div className="xq-row" key={`${h.code}:${h.periodKey}:${h.rewardCode}`}><span className="xq-icon"><XIcon name={icons[h.code]??'check'} size={22} strokeWidth={1.6}/></span><div className="xq-copy"><strong>{h.title}</strong><small>{new Date(h.receivedAt).toLocaleTimeString('en-GB',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit'})}</small></div><span className="xq-reward">{h.kind==='score'?`+${h.amount} Score`:h.kind==='badge'?'Badge':'Reward'}</span></div>)}</div></div>)}{!historyGroups.length&&<div className="xq-state xq-empty"><XIcon name="history" size={30} strokeWidth={1.6}/><strong>No rewards yet</strong><small>Claimed rewards will appear here.</small></div>}</section>:<>
-  {current.length>0&&<div className="xq-overview"><div><small>Your progress</small><small>{completed} of {current.length} completed</small></div><progress max={current.length} value={completed} aria-label="Current quest progress"/></div>}
-  <div className="xq-tabs" aria-label="Quest status">{(['active','completed'] as const).map(tab=><button key={tab} type="button" aria-pressed={filter===tab} onClick={()=>{haptic('selection');setFilter(tab);}}>{tab==='active'?'Active':'Completed'}</button>)}</div>
+  <div className="xq-journal"><span className="xq-journal-kicker">XMAS SECRET</span><strong>Christmas Quests</strong><small>Your festive journey</small>{current.length>0&&<div className="xq-overview"><div><small>Your progress</small><small>{completed} of {current.length} completed</small></div><progress max={current.length} value={completed} aria-label="Current quest progress"/></div>}</div>
+  <div className="xq-tabs" aria-label="Quest status">{(['active','completed'] as const).map(tab=><button key={tab} type="button" aria-pressed={filter===tab} disabled={!!celebration} onClick={()=>{haptic('selection');setFilter(tab);}}>{tab==='active'?'Active':'Completed'}</button>)}</div>
   {sections.filter(section=>section.items.length).map(section=><section className="xq-group" key={section.title}><header><h3>{section.title}</h3>{section.title==='Ready to claim'&&<small className="xq-reward">+{pending.reduce((sum,q)=>sum+Number(q.pendingScore),0)} Score</small>}</header><div className="xq-list">{section.items.map(q=>{
    const score=q.rewards.filter(r=>r.kind==='score'&&r.delivery==='claim').reduce((sum,r)=>sum+Number(r.amount),0);
-   return <div className={`xq-row${claimable(q)?' xq-row-ready':done(q)?' xq-row-done':''}`} key={keyOf(q)}><span className="xq-icon"><XIcon name={icons[q.code]??'quests'} size={22} strokeWidth={1.6}/></span><div className="xq-copy"><strong>{q.title}</strong><small>{done(q)?(score>0?`+${score} Score received`:'Completed'):q.category==='secret'?'Secret discovered':q.description}</small>{q.periodKey!=='once'&&q.periodKey!==data.dayKey&&<small>{q.periodKey}</small>}{!done(q)&&!claimable(q)&&giftWaiting&&['daily_surprise','first_surprise'].includes(q.code)&&<small>Available {new Date(data.dailyReadyAt!).toLocaleString('en-GB',{timeZone:'Europe/Kyiv',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} (Kyiv)</small>}{!done(q)&&score>0&&<span className="xq-reward">+{score} Score</span>}{!done(q)&&!claimable(q)&&q.target>1&&<><progress max={q.target} value={Math.min(q.target,q.progress)} aria-label={`${q.title} progress`}/><small>{q.progress}/{q.target}</small></>}</div>{claimable(q)?<button type="button" className="xq-claim" disabled={!!busy||loading} onClick={()=>void claim(q)}>{busy===keyOf(q)?'…':'Claim'}</button>:done(q)?<span className="xq-done" aria-label="Completed"><XIcon name="check" size={20} strokeWidth={1.6}/></span>:q.code==='join_community'?<div className="xq-actions"><button className="xq-action" disabled={!!busy||loading} onClick={joinCommunity}>Join</button><button className="xq-action" disabled={!!busy||loading} onClick={()=>void checkCommunity()}>{busy==='community'?'Checking…':'Check'}</button></div>:q.code==='christmas_spirit'?<button className="xq-action" onClick={()=>setNameHelp(v=>!v)} aria-expanded={nameHelp}>How to</button>:destinations[q.code]?<button className="xq-action" disabled={!!busy||loading} onClick={()=>onNavigate(destinations[q.code].target)}>{giftWaiting&&destinations[q.code].target==='gift'?'View':destinations[q.code].label}</button>:null}{q.code==='join_community'&&communityMessage&&<small className="xq-action-note" role="status">{communityMessage}</small>}{q.code==='christmas_spirit'&&nameHelp&&<small className="xq-action-note">In Telegram Settings, edit your display name and add 🎄. Reopen Xmas Secret to refresh your profile. You can remove it later.</small>}</div>;
+   if(celebration?.key===keyOf(q))return <div key={keyOf(q)} className="xq-dissolve" role="status"><div className="xq-dissolve-ghost"><XIcon name={icons[q.code]??'quests'} size={28}/><strong>{q.title}</strong></div><div className="xq-particles" aria-hidden="true">{Array.from({length:36},(_,i)=><i key={i} style={{left:`${(i*37)%96+2}%`,top:`${(i*23)%76+12}%`,transform:`rotate(${i*47}deg)`,animationDelay:`${i%5*25}ms`,translate:`${(i%9-4)*9}px ${-24-i%7*9}px`}}/>)}</div><div className="xq-local-score"><strong>{celebration.amount>0?`+${celebration.amount}`:'Completed'}</strong><small>{celebration.amount>0?'Xmas Score':'Reward confirmed'}</small></div></div>;
+   return <div className={`xq-row${claimable(q)?' xq-row-ready':done(q)?' xq-row-done':''}`} key={keyOf(q)}><span className="xq-icon"><XIcon name={icons[q.code]??'quests'} size={22} strokeWidth={1.6}/></span><div className="xq-copy"><strong>{q.title}</strong><small>{done(q)?(score>0?`+${score} Score received`:'Completed'):q.category==='secret'?'Secret discovered':q.description}</small>{q.periodKey!=='once'&&q.periodKey!==data.dayKey&&<small>{q.periodKey}</small>}{!done(q)&&!claimable(q)&&giftWaiting&&['daily_surprise','first_surprise'].includes(q.code)&&<small>Available {new Date(data.dailyReadyAt!).toLocaleString('en-GB',{timeZone:'Europe/Kyiv',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} (Kyiv)</small>}{!done(q)&&score>0&&<span className="xq-reward">+{score} Score</span>}{!done(q)&&!claimable(q)&&q.target>1&&<><progress max={q.target} value={Math.min(q.target,q.progress)} aria-label={`${q.title} progress`}/><small>{q.progress}/{q.target}</small></>}</div>{claimable(q)?<button type="button" className="xq-claim" disabled={!!busy||loading} onClick={()=>void claim(q)}>{busy===keyOf(q)?'…':'Claim'}</button>:done(q)?<span className="xq-done" aria-label="Completed"><XIcon name="check" size={20} strokeWidth={1.6}/></span>:q.code==='join_community'?<button className="xq-action" disabled={!!busy||loading} onClick={joinCommunity}>{busy==='community'?'Checking…':'Check'}</button>:q.code==='christmas_spirit'?<button className="xq-action" onClick={()=>setNameHelp(v=>!v)} aria-expanded={nameHelp}>How to</button>:destinations[q.code]?<button className="xq-action" disabled={!!busy||loading} onClick={()=>onNavigate(destinations[q.code].target)}>{giftWaiting&&destinations[q.code].target==='gift'?'View':destinations[q.code].label}</button>:null}{q.code==='join_community'&&communityMessage&&<small className="xq-action-note" role="status">{communityMessage}</small>}{q.code==='christmas_spirit'&&nameHelp&&<small className="xq-action-note">In Telegram Settings, edit your display name and add 🎄. Reopen Xmas Secret to refresh your profile. You can remove it later.</small>}</div>;
   })}</div></section>)}
   {!sections.some(section=>section.items.length)&&<div className="xq-state xq-empty"><XIcon name={filter==='active'?'check':'quests'} size={30} strokeWidth={1.6}/><strong>{filter==='active'?'All caught up':'No completed quests yet'}</strong><small>{filter==='active'?'There are no available quests right now.':'Finished quests will appear here.'}</small></div>}
   </>}
