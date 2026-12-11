@@ -15,3 +15,20 @@
 .xp-side-indicator button[aria-pressed=true] span{background:#d4b87a}
 .xp-side-indicator button:focus-visible{outline:2px solid #d4b87a;outline-offset:-5px;border-radius:8px}
 @media(prefers-reduced-motion:reduce){.xp-flip-card{transition:none}}
+
+/* 16.6.2.2: interactive seal is independent of the passport swipe. */
+.xp-reverse-wrap{position:relative;width:100%;height:100%}
+.xp-seal{position:absolute;left:50%;top:48.5%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%)}
+.xp-seal-svg{display:block;width:100%;height:100%;overflow:visible}
+.xp-seal-ring{touch-action:none;cursor:grab;outline:none}
+.xp-seal-ring:active{cursor:grabbing}
+.xp-seal-ring:focus-visible{outline:2px solid #ead7a9;outline-offset:3px;border-radius:50%}
+.xp-seal-snap{transition:transform .16s ease-out;transform-origin:0 0}
+.xp-seal-solved .xp-seal-star{filter:drop-shadow(0 0 8px #d4b87a)}
+.xp-seal-effect{position:absolute;inset:0;pointer-events:none}
+.xp-seal-keys{position:absolute;left:-42px;right:-42px;top:50%;transform:translateY(-50%);display:flex;justify-content:space-between;pointer-events:none}
+.xp-seal-keys button{pointer-events:auto;width:44px;height:44px;border:0;background:transparent;color:#d4b87a;font:inherit;font-size:20px;opacity:.55;cursor:pointer;touch-action:manipulation}
+.xp-seal-keys button:focus-visible{outline:2px solid #ead7a9;opacity:1;border-radius:8px}
+.xp-seal-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.xp-flip-face[aria-hidden=true]{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.xp-seal-snap{transition:none}}
