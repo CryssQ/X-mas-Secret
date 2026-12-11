@@ -8,7 +8,7 @@ export default function XGiftPlayer({ path }: { path: string }) {
   const [status, setStatus] = useState('Loading JSON');
   const [failed, setFailed] = useState(false);
   const ref = useRef<LottieRefCurrentProps>(null);
-  const debug = new URLSearchParams(window.location.search).get('giftDebug') === '1';
+  const debug = true;
   useEffect(() => {
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 8000);
