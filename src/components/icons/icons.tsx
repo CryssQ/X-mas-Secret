@@ -96,6 +96,14 @@ export const iconPaths = {
     </>
   ),
 
+  quests: (
+    <>
+      <rect x="5" y="4" width="14" height="17" rx="2" />
+      <rect x="9" y="2" width="6" height="4" rx="1" fill="var(--color-surface, #171e1a)" />
+      <path d="m8 11 1.5 1.5L12 10M14 11h2M8 16l1.5 1.5L12 15M14 16h2" />
+    </>
+  ),
+
   lock: (
     <>
       <rect x="5" y="10" width="14" height="11" rx="3" />

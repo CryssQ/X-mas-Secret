@@ -5,3 +5,5 @@
 .xi-filters button { min-height:var(--touch-target); }
 .xi-gift small { max-width:100%; overflow-wrap:anywhere; }
 .xi-detail dl { overflow-wrap:anywhere; }
+
+.xi-detail-note{font-size:12px;text-align:center;margin:0}

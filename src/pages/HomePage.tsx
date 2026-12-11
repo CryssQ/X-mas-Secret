@@ -1,4 +1,4 @@
-import { XEffect, XAnimatedIcon } from '../components/motion';
+import { XEffect } from '../components/motion';
 import { haptic } from '../hooks/useHaptic';
 import { memo, useEffect, useState } from "react";
 import { XIcon } from "../components/icons";
@@ -171,8 +171,8 @@ export default function HomePage({score, referrals, achievements, onOpenProfile,
     <div className="home-hero">
       <header className="home-heading"><XAsset src={ASSETS.brand.symbol} size={28} alt=""/><h1>Xmas Secret</h1></header>
       <XActionDock actions={[
-        {id:"gift",label:"Daily Secret",icon:<XAnimatedIcon name="gift"/>,onClick:()=>{setGiftVisited(true);setSheet("gift");}},
-        {id:"quests",label:"Quests",icon:<XAnimatedIcon name="quests"/>,onClick:()=>setSheet("quests")}
+        {id:"gift",label:"Daily Secret",icon:<XIcon name="gift" size={24} strokeWidth={1.5}/>,onClick:()=>{setGiftVisited(true);setSheet("gift");}},
+        {id:"quests",label:"Quests",icon:<XIcon name="quests" size={24} strokeWidth={1.5}/>,onClick:()=>setSheet("quests")}
       ]}/>
       <SeasonCard/>
     </div>
@@ -180,8 +180,8 @@ export default function HomePage({score, referrals, achievements, onOpenProfile,
       <img src="/assets/ornaments/genesis/xmas-stocking.webp" alt="" loading="lazy"/>
       <span className="home-collection-copy"><strong>Genesis Collection</strong><small>{progress && progress.total ? `${progress.owned} of ${progress.total} types collected${progress.limited ? " (loaded items)" : ""}` : "Explore your ornaments"}</small>{progress && progress.total>0 && <span className="home-progress" role="progressbar" aria-label="Collection progress" aria-valuenow={progress.owned} aria-valuemax={progress.total} aria-valuemin={0}><span style={{width:`${100*progress.owned/progress.total}%`}}/></span>}</span><XIcon name="chevron" size={16}/>
     </button>
-    <button type="button" className="home-activity" onClick={onOpenProfile} aria-label="Open profile and activity">{[{label:"Xmas Score",value:score},{label:"Referrals",value:referrals},{label:"Achievements",value:achievements}].map(item=><span key={item.label}><strong>{item.value.toLocaleString("en-US")}</strong><small>{item.label === "Xmas Score" && <XAnimatedIcon name="star" size={16}/>} {item.label}</small></span>)}</button>
+    <button type="button" className="home-activity" onClick={onOpenProfile} aria-label="Open profile and activity">{[{label:"Xmas Score",value:score},{label:"Referrals",value:referrals},{label:"Achievements",value:achievements}].map(item=><span key={item.label}><strong>{item.value.toLocaleString("en-US")}</strong><small>{item.label}</small></span>)}</button>
     <XSheet open={sheet === "gift"} onClose={()=>setSheet(null)} title="Daily Secret"><div className="home-gift-sheet">{giftVisited && <XDailyGift active={sheet === "gift"}/>}</div></XSheet>
-    <XSheet open={sheet === "quests"} onClose={()=>setSheet(null)} title="Quests">{sheet === "quests" && <div className="home-quests"><XAnimatedIcon name="lock" size={64}/><h2>Quests are coming</h2><p>Seasonal activities will appear here when the quest system is ready.</p></div>}</XSheet>
+    <XSheet open={sheet === "quests"} onClose={()=>setSheet(null)} title="Quests">{sheet === "quests" && <div className="home-quests"><XIcon name="lock" size={48} strokeWidth={1.5}/><h2>Quests are coming</h2><p>Seasonal activities will appear here when the quest system is ready.</p></div>}</XSheet>
   </section>;
 }

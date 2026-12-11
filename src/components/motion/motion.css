@@ -2,3 +2,5 @@
 .xm-icon{position:relative}.xm-ranking-fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--color-gold)}.xm-icon:has(.xm-ranking-fallback) .xtgs-placeholder{visibility:hidden}.xm-icon:has(.xga-ready) .xm-ranking-fallback{visibility:hidden}
 
 .xm-icon { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
+
+.xm-spinner{width:28px;height:28px;border:2px solid var(--color-border-strong);border-top-color:var(--color-gold);border-radius:50%;animation:xm-spin .8s linear infinite}@keyframes xm-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.xm-spinner{animation:none}}

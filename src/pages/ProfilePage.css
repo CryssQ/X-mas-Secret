@@ -49,7 +49,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 4px;
     max-width: 100%;
 }
 
@@ -70,8 +70,9 @@
     place-items: center;
     flex-shrink: 0;
 
-    width: 44px;
+    width: 24px;
     height: 44px;
+    position: relative;
 
     padding: 0;
     border: none;
@@ -81,6 +82,8 @@
     color: var(--color-gold);
     cursor: pointer;
 }
+
+.xp-name-badge::before { content: ""; position: absolute; inset: 0 -10px 0 0; }
 
 .xp-username {
     color: var(--color-text-muted);

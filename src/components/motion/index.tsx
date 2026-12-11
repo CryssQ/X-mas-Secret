@@ -20,6 +20,6 @@ export function XAnimatedIcon({name,size=28,mode='hold'}:{name:'gift'|'quests'|'
   const rankingIcon = name === 'crown' ? 'crown' : name === 'glowing-star' ? 'star' : name.endsWith('-place-medal') ? 'award' : null;
   return <span className="xm-icon" style={{width:size,height:size}} aria-hidden="true">{rankingIcon && <span className="xm-ranking-fallback"><XIcon name={rankingIcon} size={size}/></span>}<XTgs path={`/assets/emoji/${name}.tgs`} title={name} mode={mode}/></span>;
 }
-export function XLoading({label='Loading…'}:{label?:string}) {return <div className="xm-loading" role="status"><XAnimatedIcon name="loading" size={44} mode="loop"/><span>{label}</span></div>;}
+export function XLoading({label='Loading…'}:{label?:string}) {return <div className="xm-loading" role="status"><span className="xm-spinner" aria-hidden="true"/><span>{label}</span></div>;}
 export function XSkeleton(){return <div className="xm-skeleton-grid" role="status" aria-label="Loading collection">{Array.from({length:6},(_,i)=><span key={i} className="xm-skeleton" aria-hidden="true"/>)}</div>;}
-export function XEmptyState({title,description,children}:{title:string;description:string;children?:ReactNode}) {return <div className="xm-empty"><XAnimatedIcon name="snowman" size={100}/><h2>{title}</h2><p>{description}</p>{children}</div>;}
+export function XEmptyState({title,description,children}:{title:string;description:string;children?:ReactNode}) {return <div className="xm-empty"><XIcon name="snow" size={48} strokeWidth={1.5} color="var(--color-gold)"/><h2>{title}</h2><p>{description}</p>{children}</div>;}

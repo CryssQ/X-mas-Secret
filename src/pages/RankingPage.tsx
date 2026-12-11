@@ -100,7 +100,7 @@ function PodiumPlayer({
     >
       <div className="xr-podium-crown">
         {position === 1 && entry && (
-          <XAnimatedIcon name="crown" size={32}/>
+          <XAnimatedIcon name="crown" size={32} mode="hold"/>
         )}
       </div>
 
@@ -126,7 +126,6 @@ function PodiumPlayer({
       </strong>
 
       <div className="xr-podium-block">
-        {entry && <XAnimatedIcon name={position === 1 ? "1st-place-medal" : position === 2 ? "2nd-place-medal" : "3rd-place-medal"} size={32}/>}
         <span>{position}</span>
       </div>
     </button>
@@ -413,7 +412,6 @@ export default function RankingPage({
             </span>
 
             <span className="xr-metric">
-              {mode === "global" && <XAnimatedIcon name="glowing-star" size={20}/>}
               {mode === "global"
                 ? "Xmas Score"
                 : "Invited friends"}
@@ -516,7 +514,7 @@ export default function RankingPage({
               </div>
             ) : (
               <div className="xr-hidden-profile">
-                <XAnimatedIcon name="lock" size={32}/>
+                <XIcon name="lock" size={32} strokeWidth={1.5}/>
 
                 <div>
                   <strong>

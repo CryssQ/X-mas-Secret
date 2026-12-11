@@ -44,7 +44,6 @@ export default function InventoryPage({onOpenHome}: {onOpenHome: () => void}) {
   const ownedCodes=new Set(items.map(i=>i.code));
   const collected=genesis.filter(t=>ownedCodes.has(t.code)).length;
   const visible=items.filter(i=>filter==='all'||i.rarity===filter);
-  const detail=catalog.find(t=>t.code===selected?.code);
   return <section className="xi-page">
     <h1>Collection</h1><p className="xi-muted">Your Christmas ornaments.</p>
     {loading ? <XSkeleton/> : error ? <div className="xi-summary" role="alert">{error}<button className="xi-action" onClick={()=>setRetry(n=>n+1)}>Try again</button></div> : <>
@@ -53,6 +52,6 @@ export default function InventoryPage({onOpenHome}: {onOpenHome: () => void}) {
       {items.length===0 ? <XEmptyState title="Your collection is empty" description="Open your free daily gift to get your first ornament."><button className="xi-action" onClick={onOpenHome}>Go to Home</button></XEmptyState> : visible.length===0 ? <p className="xi-muted">No ornaments of this rarity.</p> : <div className="xi-grid">{visible.map(g=><button key={g.id} className={`xi-gift xi-${g.rarity}`} onClick={()=>{haptic();setSelected(g);}}><div className="xi-art"><GiftImage gift={g}/></div><strong>{g.title}</strong><small>#{g.serialNumber}</small><span>{g.rarity}</span></button>)}</div>}
       {items.length===100 && <p className="xi-muted">Showing the latest 100 items. Collection progress reflects loaded items.</p>}
     </>}
-    <XSheet open={selected!==null} onClose={()=>setSelected(null)} title="Collectible">{selected&&<div className={`xi-detail xi-${selected.rarity}`}><div className="xi-detail-art"><XGiftAnimation key={selected.id} imagePath={selected.imagePath} title={selected.title}/></div><h2>{selected.title}</h2><p className="xi-rarity">{selected.rarity}</p><dl><dt>Type</dt><dd>In-game ornament</dd><dt>Serial number</dt><dd>#{selected.serialNumber}</dd><dt>Collection</dt><dd>{detail?.collection||'—'}</dd><dt>Edition</dt><dd>{selected.editionLimit??'Unlimited'}</dd><dt>Received</dt><dd>{selected.issuedAt ? new Date(selected.issuedAt).toLocaleDateString('en-GB') : '—'}</dd></dl></div>}</XSheet>
+    <XSheet open={selected!==null} onClose={()=>setSelected(null)} title="Collectible">{selected&&<div className={`xi-detail xi-${selected.rarity}`}><div className="xi-detail-art"><XGiftAnimation key={selected.id} imagePath={selected.imagePath} title={selected.title}/></div><h2>{selected.title}</h2><p className="xi-rarity">{selected.rarity}</p><dl><dt>Serial number</dt><dd>#{selected.serialNumber}</dd><dt>Edition</dt><dd>{selected.editionLimit??'Unlimited'}</dd><dt>Received</dt><dd>{selected.issuedAt ? new Date(selected.issuedAt).toLocaleDateString('en-GB') : '—'}</dd></dl><p className="xi-muted xi-detail-note">In-game ornament</p></div>}</XSheet>
   </section>;
 }
