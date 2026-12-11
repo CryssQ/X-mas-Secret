@@ -16,7 +16,7 @@ export default function XGiftPlayer({ path, mode = "once", still = false, onFini
     let deadline = 0;
     let started = false;
     const report = (message: string) => {
-      if (!disposed) { console.info('[Gift animation]', path, message); }
+      if (import.meta.env.DEV && !disposed) { console.info('[Gift animation]', path, message); }
     };
     const clearTimers = () => { window.clearInterval(poll); window.clearTimeout(deadline); };
     const stop = (message: string) => {
@@ -36,12 +36,21 @@ export default function XGiftPlayer({ path, mode = "once", still = false, onFini
       clearTimers();
       try {
         if (still) animation.goToAndStop(0, true);
-        else animation.goToAndPlay(0, true);
+        else {
+          animation.goToAndPlay(0, true);
+          if (document.hidden && mode === "loop") animation.pause();
+        }
         setReady(true);
         report('Playing');
         if (mode === 'once' && !still) deadline = window.setTimeout(() => stop('Playback timeout'), 15000);
       } catch (error) { stop(`Playback error: ${String(error)}`); }
     };
+    const syncVisibility = () => {
+      if (!started || finished || disposed || still || mode !== "loop" || !animation) return;
+      if (document.hidden) animation.pause();
+      else animation.play();
+    };
+    document.addEventListener("visibilitychange", syncVisibility);
     setReady(false);
     report('Fetching JSON');
     deadline = window.setTimeout(() => stop('JSON request timeout'), 8000);
@@ -72,6 +81,7 @@ export default function XGiftPlayer({ path, mode = "once", still = false, onFini
     void load();
     return () => {
       disposed = true;
+      document.removeEventListener("visibilitychange", syncVisibility);
       controller.abort();
       clearTimers();
       try { animation?.destroy(); } catch (error) { console.warn('[Gift animation] cleanup', error); }

@@ -25,3 +25,7 @@
 .home-tree-art{object-fit:contain}.home-gift-sheet .xdg{gap:12px;padding:0 0 4px}.home-page .x-sheet header button:focus:not(:focus-visible){outline:none;box-shadow:none}.home-page .x-sheet header button{border:0}.home-page .x-sheet header button:focus-visible{outline:2px solid var(--color-text-muted);outline-offset:2px;box-shadow:none}
 
 .home-season-art{height:clamp(190px,58vw,260px)}.home-season-art>.xtgs{max-width:260px}.home-season-copy h2{letter-spacing:-.7px;line-height:1.2}.home-season-top{letter-spacing:0}.home-hero{background:radial-gradient(ellipse at 50% 35%,#304b39 0%,#192820 48%,#101913 90%)}
+
+.home-activity > span { min-width:0; overflow-wrap:anywhere; }
+.home-activity strong { font-size:clamp(15px,5vw,20px); }
+.home-season-copy { min-width:0; overflow-wrap:anywhere; }

@@ -182,6 +182,6 @@ export default function HomePage({score, referrals, achievements, onOpenProfile,
     </button>
     <button type="button" className="home-activity" onClick={onOpenProfile} aria-label="Open profile and activity">{[{label:"Xmas Score",value:score},{label:"Referrals",value:referrals},{label:"Achievements",value:achievements}].map(item=><span key={item.label}><strong>{item.value.toLocaleString("en-US")}</strong><small>{item.label === "Xmas Score" && <XAnimatedIcon name="star" size={16}/>} {item.label}</small></span>)}</button>
     <XSheet open={sheet === "gift"} onClose={()=>setSheet(null)} title="Daily Secret"><div className="home-gift-sheet">{giftVisited && <XDailyGift active={sheet === "gift"}/>}</div></XSheet>
-    <XSheet open={sheet === "quests"} onClose={()=>setSheet(null)} title="Quests"><div className="home-quests"><XAnimatedIcon name="lock" size={64}/><h2>Quests are coming</h2><p>Seasonal activities will appear here when the quest system is ready.</p></div></XSheet>
+    <XSheet open={sheet === "quests"} onClose={()=>setSheet(null)} title="Quests">{sheet === "quests" && <div className="home-quests"><XAnimatedIcon name="lock" size={64}/><h2>Quests are coming</h2><p>Seasonal activities will appear here when the quest system is ready.</p></div>}</XSheet>
   </section>;
 }
