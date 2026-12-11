@@ -10,6 +10,7 @@ import { XAsset } from "../components/assets";
 import { ASSETS } from "../config/assets";
 
 import "./HomePage.css";
+import XDailyGift from "../components/daily-gift/XDailyGift";
 
 type HomePageProps = {
   score: number;
@@ -208,6 +209,7 @@ export default function HomePage({
       </header>
 
       <SeasonCard />
+      <XDailyGift />
 
       {/* User activity */}
 
