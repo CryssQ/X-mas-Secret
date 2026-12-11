@@ -444,6 +444,7 @@ function App() {
 
         {tab === "home" && (
           <HomePage
+            onScoreChange={score => setUser(previous => previous ? {...previous, score} : previous)}
             score={user.score}
             referrals={user.referrals}
             achievements={unlockedAchievements}
@@ -458,6 +459,7 @@ function App() {
 
         {tab === "profile" && (
           <ProfilePage
+            onScoreChange={score => setUser(previous => previous ? {...previous, score} : previous)}
             user={user}
             displayName={displayName}
             selectedBadge={selectedBadge}

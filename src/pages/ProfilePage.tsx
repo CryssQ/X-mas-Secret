@@ -1,3 +1,4 @@
+import XQuests from "../components/quests/XQuests";
 
 import { useEffect, useState } from "react";
 import {
@@ -17,6 +18,7 @@ import "./ProfilePage.css";
 import XPassport from "../components/passport/XPassport";
 
 type ProfilePageProps = {
+  onScoreChange: (score: number) => void;
   user: User;
   displayName: string;
   selectedBadge: SelectedBadge | undefined;
@@ -66,7 +68,7 @@ export default function ProfilePage({
   referralLink,
   achievements,
   onCopyReferral,
-  globalRank, settingsBusy, settingsError, onSaveSettings,
+  globalRank, settingsBusy, settingsError, onSaveSettings, onScoreChange,
 }: ProfilePageProps) {
   const [activeAchievement, setActiveAchievement] =
     useState<Achievement | null>(null);
@@ -172,7 +174,7 @@ export default function ProfilePage({
         <button className="xp-row" onClick={() => openSheet("privacy")}><span className="xp-row-icon"><XIcon name="shield" size={22} strokeWidth={1.5}/></span><span className="xp-row-label">Privacy</span><span className="xp-row-value">{user.isPublic ? "Public" : "Private"}</span><XIcon name="chevron" size={16}/></button>
       </div>
       <XSheet open={sheet === "account"} onClose={closeSheet} title="Account information">{sheet === "account" && <div className="xp-group"><ProfileRow icon="identity" label="Secret ID" value={user.secretId}/></div>}</XSheet>
-      <XSheet open={sheet === "quests"} onClose={closeSheet} title="Quests">{sheet === "quests" && <div className="xp-detail"><XIcon name="lock" size={48} strokeWidth={1.5}/><h3>Quests are coming</h3><p>Seasonal activities will appear here when the quest system is ready.</p></div>}</XSheet>
+      <XSheet open={sheet === "quests"} onClose={closeSheet} title="Quests">{sheet === "quests" && <XQuests onScoreChange={onScoreChange}/>}</XSheet>
       <XSheet open={sheet === "achievements"} onClose={closeSheet} title={activeAchievement?.name ?? "Achievements"}>
       {sheet === "achievements" && !activeAchievement && <div className="xp-sheet-stack">
       {/* Progress */}

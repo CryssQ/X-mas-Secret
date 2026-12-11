@@ -1,3 +1,4 @@
+import XQuests from "../components/quests/XQuests";
 import { questEvent } from "../lib/questEvents";
 import { XEffect } from '../components/motion';
 import { haptic } from '../hooks/useHaptic';
@@ -14,6 +15,7 @@ import "../components/gift-animation/XGiftAnimation.css";
 import XTgs from "../components/gift-animation/XTgs";
 
 type HomePageProps = {
+  onScoreChange: (score: number) => void;
   score: number;
   referrals: number;
   achievements: number;
@@ -143,7 +145,7 @@ const SeasonCard = memo(function SeasonCard() {
   );
 });
 
-export default function HomePage({score, referrals, achievements, onOpenProfile, onOpenCollection}: HomePageProps) {
+export default function HomePage({score, referrals, achievements, onOpenProfile, onOpenCollection,onScoreChange}: HomePageProps) {
   const [sheet, setSheet] = useState<"gift" | "quests" | null>(null);
   const [giftVisited, setGiftVisited] = useState(false);
   const [progress, setProgress] = useState<{owned:number; total:number; limited:boolean} | null>(null);
@@ -183,6 +185,6 @@ export default function HomePage({score, referrals, achievements, onOpenProfile,
     </button>
     <button type="button" className="home-activity" onClick={onOpenProfile} aria-label="Open profile and activity">{[{label:"Xmas Score",value:score},{label:"Referrals",value:referrals},{label:"Achievements",value:achievements}].map(item=><span key={item.label}><strong>{item.value.toLocaleString("en-US")}</strong><small>{item.label}</small></span>)}</button>
     <XSheet open={sheet === "gift"} onClose={()=>setSheet(null)} title="Daily Secret"><div className="home-gift-sheet">{giftVisited && <XDailyGift active={sheet === "gift"}/>}</div></XSheet>
-    <XSheet open={sheet === "quests"} onClose={()=>setSheet(null)} title="Quests">{sheet === "quests" && <div className="home-quests"><XIcon name="lock" size={48} strokeWidth={1.5}/><h2>Quests are coming</h2><p>Seasonal activities will appear here when the quest system is ready.</p></div>}</XSheet>
+    <XSheet open={sheet === "quests"} onClose={()=>setSheet(null)} title="Quests">{sheet === "quests" && <XQuests onScoreChange={onScoreChange}/>}</XSheet>
   </section>;
 }
