@@ -149,6 +149,8 @@ const SeasonCard = memo(function SeasonCard() {
 export default function HomePage({score, referrals, achievements, onOpenProfile, onOpenCollection,onScoreChange}: HomePageProps) {
   const animatedScore = useAnimatedScore(score);
   const [sheet, setSheet] = useState<"gift" | "quests" | null>(null);
+  const [questHistory,setQuestHistory]=useState(false);
+  useEffect(()=>{if(sheet!=="quests")setQuestHistory(false);},[sheet]);
   const [giftVisited, setGiftVisited] = useState(false);
   const [progress, setProgress] = useState<{owned:number; total:number; limited:boolean} | null>(null);
   useEffect(() => {
@@ -187,6 +189,6 @@ export default function HomePage({score, referrals, achievements, onOpenProfile,
     </button>
     <button type="button" className="home-activity" onClick={onOpenProfile} aria-label="Open profile and activity">{[{label:"Xmas Score",value:animatedScore},{label:"Referrals",value:referrals},{label:"Achievements",value:achievements}].map(item=><span key={item.label}><strong>{item.value.toLocaleString("en-US")}</strong><small>{item.label}</small></span>)}</button>
     <XSheet open={sheet === "gift"} onClose={()=>setSheet(null)} title="Daily Secret"><div className="home-gift-sheet">{giftVisited && <XDailyGift active={sheet === "gift"}/>}</div></XSheet>
-    <XSheet open={sheet === "quests"} onClose={()=>setSheet(null)} title="Quests">{sheet === "quests" && <XQuests onScoreChange={onScoreChange}/>}</XSheet>
+    <XSheet open={sheet === "quests"} onClose={()=>setSheet(null)} title="Quests" headerAction={<button type="button" className="xq-history-button" aria-label="Reward history" aria-pressed={questHistory} onClick={()=>setQuestHistory(v=>!v)}><XIcon name="history" size={22}/></button>}>{sheet === "quests" && <XQuests onScoreChange={onScoreChange} historyOpen={questHistory} onHistoryChange={setQuestHistory}/>}</XSheet>
   </section>;
 }

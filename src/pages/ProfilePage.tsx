@@ -82,6 +82,8 @@ export default function ProfilePage({
   }, [user.photoUrl]);
 
   const [sheet, setSheet] = useState<"achievements" | "invite" | "privacy" | "quests" | "account" | null>(null);
+  const [questHistory,setQuestHistory]=useState(false);
+  useEffect(()=>{if(sheet!=="quests")setQuestHistory(false);},[sheet]);
   function openSheet(next: typeof sheet) { haptic("tap"); setActiveAchievement(null); setSheet(next); }
   function showAchievement(achievement: Achievement) { haptic("tap"); setActiveAchievement(achievement); setSheet("achievements"); }
   function closeSheet() { setSheet(null); setActiveAchievement(null); }
@@ -176,7 +178,7 @@ export default function ProfilePage({
         <button className="xp-row" onClick={() => openSheet("privacy")}><span className="xp-row-icon"><XIcon name="shield" size={22} strokeWidth={1.5}/></span><span className="xp-row-label">Privacy</span><span className="xp-row-value">{user.isPublic ? "Public" : "Private"}</span><XIcon name="chevron" size={16}/></button>
       </div>
       <XSheet open={sheet === "account"} onClose={closeSheet} title="Account information">{sheet === "account" && <div className="xp-group"><ProfileRow icon="identity" label="Secret ID" value={user.secretId}/></div>}</XSheet>
-      <XSheet open={sheet === "quests"} onClose={closeSheet} title="Quests">{sheet === "quests" && <XQuests onScoreChange={onScoreChange}/>}</XSheet>
+      <XSheet open={sheet === "quests"} onClose={closeSheet} title="Quests" headerAction={<button type="button" className="xq-history-button" aria-label="Reward history" aria-pressed={questHistory} onClick={()=>setQuestHistory(v=>!v)}><XIcon name="history" size={22}/></button>}>{sheet === "quests" && <XQuests onScoreChange={onScoreChange} historyOpen={questHistory} onHistoryChange={setQuestHistory}/>}</XSheet>
       <XSheet open={sheet === "achievements"} onClose={closeSheet} title={activeAchievement?.name ?? "Achievements"}>
       {sheet === "achievements" && !activeAchievement && <div className="xp-sheet-stack">
       {/* Progress */}

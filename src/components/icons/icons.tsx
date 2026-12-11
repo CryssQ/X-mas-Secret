@@ -1,5 +1,12 @@
 
 export const iconPaths = {
+  tree: <path d="M12 2 5 10h4l-6 8h8v4h2v-4h8l-6-8h4z" />,
+  calendar: <><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6M17 2v6M3 10h18M8 15h3"/></>,
+  share: <><path d="M12 15V3m-4 4 4-4 4 4M5 11v9h14v-9"/></>,
+  gem: <path d="M3 8l4-5h10l4 5-9 13zM3 8h18M7 3l5 18 5-18"/>,
+  collection: <><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></>,
+  archive: <><rect x="3" y="3" width="18" height="5" rx="1"/><path d="M5 8v13h14V8M9 12h6"/></>,
+  history: <><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></>,
   home: (
     <>
       <path d="M3 10.5 12 3l9 7.5" />
