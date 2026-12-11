@@ -1,0 +1,4 @@
+# Visual Polish 15.5
+Apply to the root of the latest project archive. No dependencies or database changes. Keep all local TGS files. `pnpm motion:prepare` regenerates JSON; `pnpm build` checks the project. Only publish graphics you have permission to use.
+Tree: tap to play one overlay, replacing the previous overlay. Gift: effect after confirmed claim only. Haptics optional on supported Telegram clients. Collection skeleton and empty state, ranking and app loading, animated quick actions. Celebration, achievement, snow and sparkles are registered for future explicit triggers, not fired automatically. Reduced motion suppresses effects and stops decorative players at their first frame.
+Verification: all 15 TGS gzip/JSON files converted, including 13 new resources. TypeScript syntax checked, not full dependency-aware build or device rendering.

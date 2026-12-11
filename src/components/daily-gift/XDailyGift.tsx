@@ -1,3 +1,5 @@
+import { XEffect, XLoading } from '../motion';
+import { haptic } from '../../hooks/useHaptic';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import './XDailyGift.css';
 import XTgs from '../gift-animation/XTgs';
@@ -32,6 +34,8 @@ export default function XDailyGift({ active = true }: { active?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(Date.now());
 
+  const [effect,setEffect]=useState(0);
+  useEffect(()=>{if(!active) setEffect(0);},[active]);
   const offset = useRef(0);
   const locked = useRef(false);
 
@@ -141,9 +145,11 @@ export default function XDailyGift({ active = true }: { active?: boolean }) {
       );
 
       setReward(result.item);
+      if (active) { haptic('success'); setEffect(n=>n+1); }
 
       await refresh();
     } catch (err) {
+      if (active) haptic('error');
       console.error('[Daily Secret] Claim error:', err);
 
       await refresh();
@@ -165,6 +171,7 @@ export default function XDailyGift({ active = true }: { active?: boolean }) {
       {/* Gift / Ornament image */}
       <div className={`xdg-art${reward ? " xdg-art-reward" : ""}${busy ? " xdg-art-busy" : ""}`}>
         {reward ? <XGiftAnimation key={reward.id} imagePath={reward.imagePath} title={reward.title} play={active}/> : <XTgs path="/assets/gifts/daily-secret.tgs" title="Christmas gift" active={active} mode="loop"/>}
+        <XEffect name="gift-open" trigger={effect} active={active && !!reward}/>
       </div>
 
       {/* Title */}
@@ -216,6 +223,7 @@ export default function XDailyGift({ active = true }: { active?: boolean }) {
         </button>
       )}
 
+      {active && !data && !error && <XLoading label="Loading gift…"/>}
       {/* Error message */}
       {error && (
         <div

@@ -1,0 +1,20 @@
+.xm-icon { display:inline-grid; place-items:center; }
+.x-action-dock__button:active:not(:disabled) .xm-icon { animation:xm-icon-tap 240ms ease-out; }
+@keyframes xm-icon-tap { 0%,100% { transform:none; } 45% { transform:scale(.85) rotate(-7deg); } }
+.x-action-dock__button,.home-collection,.home-activity,.xi-gift,.xi-filters button,.xdg-button { transition:transform 150ms ease,opacity 150ms ease; }
+.x-action-dock__button:active:not(:disabled),.home-collection:active,.home-activity:active,.xi-gift:active,.xi-filters button:active,.xdg-button:active:not(:disabled) { transform:scale(.98); }
+.xi-page { animation:x-page-enter 220ms ease-out; }
+.xm-loading { display:grid; gap:12px; width:100%; }
+.xm-skeletons { display:grid; gap:8px; }
+.xm-loading--grid .xm-skeletons { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.xm-skeleton { min-height:52px; border-radius:14px; background:var(--color-surface); overflow:hidden; position:relative; }
+.xm-loading--grid .xm-skeleton { aspect-ratio: .85; }
+.xm-loading--line .xm-skeleton { min-height:12px; border-radius:8px; }
+.xm-skeleton::after { content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.055) 50%,transparent 80%); transform:translateX(-100%); animation:xm-shimmer 1.6s ease-in-out infinite; }
+@keyframes xm-shimmer { to { transform:translateX(100%); } }
+.xm-loading-label { font-size:12px; color:var(--color-text-muted); text-align:center; }
+.xm-effect { position:absolute; inset:0; pointer-events:none; z-index:2; }
+.xm-effect>span { position:absolute; inset:0; }
+.xm-effect i { position:absolute; left:50%; top:50%; width:5px; height:5px; border-radius:50%; background:var(--color-gold); opacity:0; animation:xm-spark 650ms ease-out both; }
+@keyframes xm-spark { 0% { opacity:0; transform:translate(-50%,-50%); } 25% { opacity:.8; } 100% { opacity:0; transform:translate(-50%,-90px) scale(.3); } }
+@media(prefers-reduced-motion:reduce) { .xm-effect,.xm-skeleton::after { display:none; } .x-action-dock__button:active,.home-collection:active,.home-activity:active,.xi-gift:active,.xi-filters button:active,.xdg-button:active { transform:none; } }

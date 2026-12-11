@@ -1,3 +1,4 @@
+import { XLoading, XAnimatedIcon } from '../components/motion';
 import { useEffect, useState } from "react";
 import { XIcon } from "../components/icons";
 import { XAsset, XAchievement } from "../components/assets";
@@ -372,10 +373,7 @@ export default function RankingPage({
       </div>
 
       {loading ? (
-        <div className="xr-loading" role="status">
-          <div className="xr-spinner" />
-          <span>Loading ranking...</span>
-        </div>
+        <XLoading label="Loading ranking…"/>
       ) : error ? (
         <div className="xr-empty">
           <XIcon name="trophy" size={38} />
@@ -422,7 +420,7 @@ export default function RankingPage({
             </div>
           ) : (
             <div className="xr-empty">
-              <XIcon name="trophy" size={40} />
+              <XAnimatedIcon name="trophy" size={64}/>
               <h2>The season begins</h2>
               <p>No public participants yet.</p>
             </div>

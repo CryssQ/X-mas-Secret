@@ -1,3 +1,5 @@
+import { XLoading } from './components/motion';
+import { haptic } from './hooks/useHaptic';
 
 import { useEffect, useState } from "react";
 import { Button } from "@telegram-apps/telegram-ui";
@@ -306,10 +308,7 @@ function App() {
               XMAS SECRET
             </span>
 
-            <div
-              className="app-status-spinner"
-              aria-hidden="true"
-            />
+            <XLoading label="Connecting…"/>
 
             <h2>Opening your secret...</h2>
 
@@ -465,7 +464,7 @@ function App() {
         onJoin={() => void joinRanking()} onPrivate={dismissRankingPrompt} />
       <XNavigation
         activeTab={tab}
-        onTabChange={(next) => { if (!settingsBusy) setTab(next); }}
+        onTabChange={(next) => { if (!settingsBusy && next !== tab) { haptic("selection"); setTab(next); } }}
         photoUrl={user.photoUrl}
       />
     </main>

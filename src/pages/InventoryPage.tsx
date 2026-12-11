@@ -1,3 +1,5 @@
+import { XSkeleton, XEmptyState } from '../components/motion';
+import { haptic } from '../hooks/useHaptic';
 import { useEffect, useState } from 'react';
 import XGiftAnimation from '../components/gift-animation/XGiftAnimation';
 import XSheet from '../components/ui/XSheet';
@@ -45,10 +47,10 @@ export default function InventoryPage({onOpenHome}: {onOpenHome: () => void}) {
   const detail=catalog.find(t=>t.code===selected?.code);
   return <section className="xi-page">
     <h1>Collection</h1><p className="xi-muted">Your Christmas ornaments.</p>
-    {loading ? <p role="status">Loading collection…</p> : error ? <div className="xi-summary" role="alert">{error}<button className="xi-action" onClick={()=>setRetry(n=>n+1)}>Try again</button></div> : <>
+    {loading ? <XSkeleton/> : error ? <div className="xi-summary" role="alert">{error}<button className="xi-action" onClick={()=>setRetry(n=>n+1)}>Try again</button></div> : <>
       <div className="xi-summary"><div className="xi-summary-row"><div><small>Genesis Collection</small><h2>{collected} / {genesis.length}</h2></div><div><small>Items loaded</small><h2>{items.length}</h2></div></div><div className="xi-progress"><span style={{width:`${genesis.length?collected/genesis.length*100:0}%`}}/></div></div>
       <div className="xi-filters" aria-label="Filter by rarity">{rarities.map(r=><button key={r} aria-pressed={filter===r} onClick={()=>setFilter(r)}>{r}</button>)}</div>
-      {items.length===0 ? <div className="xi-empty"><h2>Your collection is empty</h2><p>Open your free daily gift to get your first ornament.</p><button className="xi-action" onClick={onOpenHome}>Go to Home</button></div> : visible.length===0 ? <p className="xi-muted">No ornaments of this rarity.</p> : <div className="xi-grid">{visible.map(g=><button key={g.id} className={`xi-gift xi-${g.rarity}`} onClick={()=>setSelected(g)}><div className="xi-art"><GiftImage gift={g}/></div><strong>{g.title}</strong><small>#{g.serialNumber}</small><span>{g.rarity}</span></button>)}</div>}
+      {items.length===0 ? <XEmptyState title="Your collection is empty" description="Open your free daily gift to get your first ornament."><button className="xi-action" onClick={onOpenHome}>Go to Home</button></XEmptyState> : visible.length===0 ? <p className="xi-muted">No ornaments of this rarity.</p> : <div className="xi-grid">{visible.map(g=><button key={g.id} className={`xi-gift xi-${g.rarity}`} onClick={()=>{haptic();setSelected(g);}}><div className="xi-art"><GiftImage gift={g}/></div><strong>{g.title}</strong><small>#{g.serialNumber}</small><span>{g.rarity}</span></button>)}</div>}
       {items.length===100 && <p className="xi-muted">Showing the latest 100 items. Collection progress reflects loaded items.</p>}
     </>}
     <XSheet open={selected!==null} onClose={()=>setSelected(null)} title="Collectible">{selected&&<div className={`xi-detail xi-${selected.rarity}`}><div className="xi-detail-art"><XGiftAnimation key={selected.id} imagePath={selected.imagePath} title={selected.title}/></div><h2>{selected.title}</h2><p className="xi-rarity">{selected.rarity}</p><dl><dt>Type</dt><dd>In-game ornament</dd><dt>Serial number</dt><dd>#{selected.serialNumber}</dd><dt>Collection</dt><dd>{detail?.collection||'—'}</dd><dt>Edition</dt><dd>{selected.editionLimit??'Unlimited'}</dd><dt>Received</dt><dd>{selected.issuedAt ? new Date(selected.issuedAt).toLocaleDateString('en-GB') : '—'}</dd></dl></div>}</XSheet>

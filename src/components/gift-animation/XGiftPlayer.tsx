@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AnimationItem } from 'lottie-web';
 
-export default function XGiftPlayer({ path, mode = "once", still = false }: { path: string; mode?: "once" | "loop" | "hold"; still?: boolean }) {
+export default function XGiftPlayer({ path, mode = "once", still = false, onFinish }: { path: string; mode?: "once" | "loop" | "hold"; still?: boolean; onFinish?: () => void }) {
+  const finish = useRef(onFinish);
+  useEffect(() => { finish.current = onFinish; }, [onFinish]);
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
 
@@ -26,6 +28,7 @@ export default function XGiftPlayer({ path, mode = "once", still = false }: { pa
       report(message);
       try { animation?.destroy(); } catch (error) { console.warn('[Gift animation] cleanup', error); }
       animation = undefined;
+      finish.current?.();
     };
     const start = () => {
       if (disposed || finished || started || !animation?.isLoaded) return;

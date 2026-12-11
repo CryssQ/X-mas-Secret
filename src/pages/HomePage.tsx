@@ -1,3 +1,5 @@
+import { XEffect, XAnimatedIcon } from '../components/motion';
+import { haptic } from '../hooks/useHaptic';
 import { memo, useEffect, useState } from "react";
 import { XIcon } from "../components/icons";
 import { XAsset } from "../components/assets";
@@ -38,6 +40,7 @@ function getCountdown() {
 }
 
 const SeasonCard = memo(function SeasonCard() {
+  const [effect,setEffect]=useState(0);
   const [countdown, setCountdown] =
     useState(getCountdown);
 
@@ -90,7 +93,7 @@ const SeasonCard = memo(function SeasonCard() {
         {/* Season illustration */}
 
         <div className="home-season-art">
-          <XTgs path="/assets/illustrations/christmas-tree.tgs" title="Christmas tree" mode="loop"/>
+          <button type="button" className="xm-tree" aria-label="Play Christmas tree effect" onClick={()=>{haptic();setEffect(n=>n+1);}}><XTgs path="/assets/illustrations/christmas-tree.tgs" title="Christmas tree" mode="loop"/><XEffect name="tree-tap" trigger={effect}/></button>
         </div>
 
         {/* Season description */}
@@ -168,8 +171,8 @@ export default function HomePage({score, referrals, achievements, onOpenProfile,
     <div className="home-hero">
       <header className="home-heading"><XAsset src={ASSETS.brand.symbol} size={28} alt=""/><h1>Xmas Secret</h1></header>
       <XActionDock actions={[
-        {id:"gift",label:"Daily Secret",icon:<XIcon name="gift" size={22}/>,onClick:()=>{setGiftVisited(true);setSheet("gift");}},
-        {id:"quests",label:"Quests",icon:<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V2h6v2M8 10l1 1 2-2M13 10h3M8 15l1 1 2-2M13 15h3"/></svg>,onClick:()=>setSheet("quests")}
+        {id:"gift",label:"Daily Secret",icon:<XAnimatedIcon name="gift"/>,onClick:()=>{setGiftVisited(true);setSheet("gift");}},
+        {id:"quests",label:"Quests",icon:<XAnimatedIcon name="quests"/>,onClick:()=>setSheet("quests")}
       ]}/>
       <SeasonCard/>
     </div>
@@ -177,8 +180,8 @@ export default function HomePage({score, referrals, achievements, onOpenProfile,
       <img src="/assets/ornaments/genesis/xmas-stocking.webp" alt="" loading="lazy"/>
       <span className="home-collection-copy"><strong>Genesis Collection</strong><small>{progress && progress.total ? `${progress.owned} of ${progress.total} types collected${progress.limited ? " (loaded items)" : ""}` : "Explore your ornaments"}</small>{progress && progress.total>0 && <span className="home-progress" role="progressbar" aria-label="Collection progress" aria-valuenow={progress.owned} aria-valuemax={progress.total} aria-valuemin={0}><span style={{width:`${100*progress.owned/progress.total}%`}}/></span>}</span><XIcon name="chevron" size={16}/>
     </button>
-    <button type="button" className="home-activity" onClick={onOpenProfile} aria-label="Open profile and activity">{[{label:"Xmas Score",value:score},{label:"Referrals",value:referrals},{label:"Achievements",value:achievements}].map(item=><span key={item.label}><strong>{item.value.toLocaleString("en-US")}</strong><small>{item.label}</small></span>)}</button>
+    <button type="button" className="home-activity" onClick={onOpenProfile} aria-label="Open profile and activity">{[{label:"Xmas Score",value:score},{label:"Referrals",value:referrals},{label:"Achievements",value:achievements}].map(item=><span key={item.label}><strong>{item.value.toLocaleString("en-US")}</strong><small>{item.label === "Xmas Score" && <XAnimatedIcon name="star" size={16}/>} {item.label}</small></span>)}</button>
     <XSheet open={sheet === "gift"} onClose={()=>setSheet(null)} title="Daily Secret"><div className="home-gift-sheet">{giftVisited && <XDailyGift active={sheet === "gift"}/>}</div></XSheet>
-    <XSheet open={sheet === "quests"} onClose={()=>setSheet(null)} title="Quests"><div className="home-quests"><XIcon name="star" size={40}/><h2>Quests are coming</h2><p>Seasonal activities will appear here when the quest system is ready.</p></div></XSheet>
+    <XSheet open={sheet === "quests"} onClose={()=>setSheet(null)} title="Quests"><div className="home-quests"><XAnimatedIcon name="lock" size={64}/><h2>Quests are coming</h2><p>Seasonal activities will appear here when the quest system is ready.</p></div></XSheet>
   </section>;
 }

@@ -20,6 +20,7 @@ export type TelegramWebApp = {
   shareToStory?: (mediaUrl: string, params?: { text?: string; widget_link?: { url: string; name?: string } }) => void;
   downloadFile?: (params: {url: string; file_name: string}, callback?: (accepted: boolean) => void) => void;
   openLink?: (url: string) => void;
+  HapticFeedback?: { impactOccurred: (style: 'light') => void; selectionChanged: () => void; notificationOccurred: (type: 'success' | 'error') => void };
   ready: () => void;
   expand: () => void;
   safeAreaInset?: SafeAreaInset;
