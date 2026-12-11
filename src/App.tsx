@@ -20,9 +20,9 @@ import { ASSETS } from "./config/assets";
 import { ACHIEVEMENTS } from "./config/achievements";
 
 import SecretQuestReveal from "./components/SecretQuestReveal";
-import { QUEST_BADGE_EVENT } from "./lib/questEvents";
+import { QUEST_REVEAL_EVENT, type SecretDiscovery } from "./lib/questEvents";
 import "./styles/secret-badge.css";
-import type { UserBadge, User, ReferralMilestone, ProfileSettings, ProfilePatch } from "./types";
+import type { User, ReferralMilestone, ProfileSettings, ProfilePatch } from "./types";
 
 type Tab = NavigationTab;
 
@@ -68,21 +68,28 @@ function App() {
   const [user, setUser] =
     useState<User | null>(null);
 
-  const knownBadges = useRef(new Set<string>());
-  const [secretUnlocked, setSecretUnlocked] = useState(false);
+  const seenSecrets = useRef(new Set<string>());
+  const [secretQueue, setSecretQueue] = useState<SecretDiscovery[]>([]);
+  const activeSecret = secretQueue[0];
   useEffect(() => {
-    function receiveBadge(event: Event) {
-      const badge = (event as CustomEvent<UserBadge>).detail;
-      if (!badge || badge.code !== "tree_whisperer" || knownBadges.current.has(badge.code)) return;
-      knownBadges.current.add(badge.code);
-      setUser(previous => previous && !previous.badges.some(b => b.code === badge.code)
+    if (!user?.secretId) return;
+    const account = user.secretId;
+    function receiveSecret(event: Event) {
+      const discovery = (event as CustomEvent<SecretDiscovery>).detail;
+      if (!discovery?.code || !discovery.periodKey || !discovery.title) return;
+      const key = `xs:secret-reveal:v1:${account}:${discovery.code}:${discovery.periodKey}`;
+      if (seenSecrets.current.has(key)) return;
+      seenSecrets.current.add(key);
+      const badge = discovery.badge;
+      if (badge) setUser(previous => previous && !previous.badges.some(b => b.code === badge.code)
         ? {...previous, badges: [...previous.badges, badge]} : previous);
-      setSecretUnlocked(true);
-      haptic("success");
+      try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch { /* Session dedup remains available */ }
+      setSecretQueue(previous => [...previous, discovery]);
     }
-    window.addEventListener(QUEST_BADGE_EVENT, receiveBadge);
-    return () => window.removeEventListener(QUEST_BADGE_EVENT, receiveBadge);
-  }, []);
+    window.addEventListener(QUEST_REVEAL_EVENT, receiveSecret);
+    return () => window.removeEventListener(QUEST_REVEAL_EVENT, receiveSecret);
+  }, [user?.secretId]);
+  useEffect(() => { if (activeSecret) haptic('success'); }, [activeSecret]);
 
   const [loading, setLoading] =
     useState(true);
@@ -269,7 +276,6 @@ function App() {
         }
 
         if (!cancelled) {
-          knownBadges.current = new Set((data.user as User).badges.map(b => b.code));
           setUser(data.user);
           setError("");
         }
@@ -489,7 +495,7 @@ function App() {
 
       <XWelcome open={rankingPrompt} busy={joiningRanking} error={joinError}
         onJoin={() => void joinRanking()} onPrivate={dismissRankingPrompt} />
-      {secretUnlocked && <SecretQuestReveal onClose={() => setSecretUnlocked(false)} />}
+      {activeSecret && <SecretQuestReveal key={`${activeSecret.code}:${activeSecret.periodKey}`} discovery={activeSecret} onClose={() => setSecretQueue(previous => previous.slice(1))} />}
 
       <XNavigation
         activeTab={tab}

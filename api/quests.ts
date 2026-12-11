@@ -51,13 +51,20 @@ export default async function handler(req: VercelRequest,res: VercelResponse) {
   const {event,id}=req.body??{};
   if(!['tree_tap','passport_open'].includes(event)||typeof id!=='string'||! /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return res.status(400).json({error:'INVALID_EVENT'});
   try {
+    const before = await sql`SELECT uq.quest_code, uq.period_key FROM user_quests uq JOIN quests q ON q.code=uq.quest_code WHERE uq.user_id=${user.id} AND q.category='secret' AND uq.completed_at IS NOT NULL`;
+    const known = new Set(before.map(r => `${r.quest_code}:${r.period_key}`));
     await sql`SELECT xs_quest_event(${user.id},${event},${id}::uuid)`;
-    const badges = event === 'tree_tap' ? await sql`
-      SELECT b.code, b.title, b.description, b.icon, b.category
-      FROM user_badges ub JOIN badges b ON b.code = ub.badge_code
-      WHERE ub.user_id = ${user.id} AND b.code = 'tree_whisperer'
-    ` : [];
-    return res.status(200).json({success:true, badge: badges[0] ?? null});
+    const completed = await sql`
+      SELECT q.code, q.title, uq.period_key AS "periodKey",
+        COALESCE((SELECT sum(r.amount) FROM quest_rewards r WHERE r.quest_code=q.code AND r.kind='score' AND r.delivery='claim'),0) AS score,
+        (SELECT jsonb_build_object('code',b.code,'title',b.title,'description',b.description,'icon',b.icon,'category',b.category)
+         FROM quest_rewards r JOIN badges b ON b.code=r.asset_code JOIN user_badges ub ON ub.badge_code=b.code AND ub.user_id=uq.user_id
+         WHERE r.quest_code=q.code AND r.kind='badge' AND r.delivery='completion' ORDER BY r.reward_code LIMIT 1) AS badge
+      FROM user_quests uq JOIN quests q ON q.code=uq.quest_code
+      WHERE uq.user_id=${user.id} AND q.category='secret' AND uq.completed_at IS NOT NULL
+      ORDER BY uq.completed_at,q.code,uq.period_key`;
+    const discoveries=completed.filter(r=>!known.has(`${r.code}:${r.periodKey}`)).map(r=>({...r,score:Number(r.score)}));
+    return res.status(200).json({success:true,discoveries,badge:discoveries.find(r=>r.code==='tree_whisperer')?.badge??null});
   }
   catch(error){console.error('Quest event failed',error);return res.status(500).json({error:'EVENT_FAILED'});}
 
