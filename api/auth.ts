@@ -1,3 +1,4 @@
+import { syncQuests } from "./_lib/quests.js";
 
 import type {
   VercelRequest,
@@ -128,6 +129,7 @@ export default async function handler(
               `;
 
               await syncAchievements(inviterId);
+              await syncQuests(inviterId);
 
               await recalculateUserScore(inviterId);
             }
@@ -155,6 +157,7 @@ export default async function handler(
       String(telegramUser.id)
     );
 
+    await syncQuests(String(telegramUser.id));
     const profiles = await sql`
       SELECT
         u.telegram_id,

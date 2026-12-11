@@ -1,3 +1,4 @@
+import { questEvent } from "../lib/questEvents";
 import { XEffect } from '../components/motion';
 import { haptic } from '../hooks/useHaptic';
 import { memo, useEffect, useState } from "react";
@@ -93,7 +94,7 @@ const SeasonCard = memo(function SeasonCard() {
         {/* Season illustration */}
 
         <div className="home-season-art">
-          <button type="button" className="xm-tree" aria-label="Play Christmas tree effect" onClick={()=>{haptic();setEffect(n=>n+1);}}><XTgs path="/assets/illustrations/christmas-tree.tgs" title="Christmas tree" mode="loop"/><XEffect name="tree-tap" trigger={effect}/></button>
+          <button type="button" className="xm-tree" aria-label="Play Christmas tree effect" onClick={()=>{haptic();setEffect(n=>n+1);questEvent("tree_tap");}}><XTgs path="/assets/illustrations/christmas-tree.tgs" title="Christmas tree" mode="loop"/><XEffect name="tree-tap" trigger={effect}/></button>
         </div>
 
         {/* Season description */}

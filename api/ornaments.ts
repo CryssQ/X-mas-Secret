@@ -1,3 +1,4 @@
+import { syncQuests } from "./_lib/quests.js";
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { sql } from './_lib/db.js';
 import { verifyTelegramInitData } from './_lib/telegram.js';
@@ -21,6 +22,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (req.method === 'POST' && req.body?.action === 'claim_daily') {
       const rows = await sql`SELECT xs_claim_daily(${user.id}::text) AS result`;
       const result = rows[0].result;
+      if (!result.error) await syncQuests(user.id);
       return res.status(result.error === 'COOLDOWN' ? 409 : result.error === 'USER_NOT_FOUND' ? 404 : result.error ? 503 : 200).json(result);
     }
     return res.status(req.method === 'GET' || req.method === 'POST' ? 400 : 405).json({error:'INVALID_OPERATION'});

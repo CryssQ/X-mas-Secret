@@ -1,3 +1,4 @@
+import { syncQuests } from "./_lib/quests.js";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { sql } from "./_lib/db.js";
 import { verifyTelegramInitData } from "./_lib/telegram.js";
@@ -40,6 +41,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       `;
       if (!updated.length) return res.status(409).json({ error: "Profile missing or badge not unlocked" });
     }
+    await syncQuests(user.id);
     const rows = await sql`
       SELECT u.selected_badge AS "selectedBadge", u.is_public AS "isPublic",
         CASE WHEN u.is_public THEN (SELECT (COUNT(*) + 1)::int FROM users r
