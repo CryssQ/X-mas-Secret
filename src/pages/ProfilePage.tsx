@@ -9,6 +9,9 @@ import { XAsset, XAchievement } from "../components/assets";
 import { ASSETS } from "../config/assets";
 
 import type { User, Achievement, SelectedBadge, ReferralMilestone, ProfilePatch } from "../types";
+import XSheet from "../components/ui/XSheet";
+import { XAnimatedIcon, XLoading } from "../components/motion";
+import { haptic } from "../hooks/useHaptic";
 import XSwitch from "../components/ui/XSwitch";
 import "./ProfilePage.css";
 import XPassport from "../components/passport/XPassport";
@@ -74,19 +77,10 @@ export default function ProfilePage({
     setAvatarFailed(false);
   }, [user.photoUrl]);
 
-  useEffect(() => {
-    if (!activeAchievement) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setActiveAchievement(null);
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [activeAchievement]);
+  const [sheet, setSheet] = useState<"achievements" | "invite" | "privacy" | "quests" | "account" | null>(null);
+  function openSheet(next: typeof sheet) { haptic("tap"); setActiveAchievement(null); setSheet(next); }
+  function showAchievement(achievement: Achievement) { haptic("tap"); setActiveAchievement(achievement); setSheet("achievements"); }
+  function closeSheet() { setSheet(null); setActiveAchievement(null); }
 
   const unlockedCount = achievements.filter(
     (achievement) => achievement.unlocked
@@ -115,7 +109,7 @@ export default function ProfilePage({
     <section className="xp-page">
 
       <header className="xp-heading">
-        <h1>Profile</h1>
+        <h1>Profile</h1><button type="button" className="xp-info-button" aria-label="Account information" onClick={() => openSheet("account")}><XIcon name="identity" size={22}/></button>
       </header>
 
       {/* Identity */}
@@ -146,7 +140,7 @@ export default function ProfilePage({
               className="xp-name-badge"
               aria-label={selectedAchievement.name}
               onClick={() =>
-                setActiveAchievement(selectedAchievement)
+                showAchievement(selectedAchievement)
               }
             >
               <XAchievement code={selectedAchievement.code} size={28} />
@@ -165,40 +159,22 @@ export default function ProfilePage({
         </span>
       </section>
 
-      {/* Account */}
-
-      <section className="xp-section">
-        <h2 className="xp-group-title">Account</h2>
-
-        <div className="xp-group">
-          <ProfileRow
-            icon="identity"
-            label="Secret ID"
-            value={user.secretId}
-          />
-
-          <ProfileRow
-            icon="score"
-            label="Xmas Score"
-            value={user.score}
-          />
-
-          <ProfileRow
-            icon="trophy"
-            label="Global rank"
-            value={user.isPublic && globalRank !== null ? `#${globalRank}` : "—"}
-          />
-
-          <ProfileRow
-            icon="users"
-            label="Referrals"
-            value={user.referrals}
-          />
-        </div>
+      <section className="xp-stats" aria-label="Profile statistics">
+        <div><strong>{user.score}</strong><span>Xmas Score</span></div>
+        <div><strong>{user.referrals}</strong><span>Referrals</span></div>
+        <div><strong>{user.isPublic && globalRank !== null ? `#${globalRank}` : "—"}</strong><span>Global Rank</span></div>
       </section>
-
       <XPassport user={user} globalRank={globalRank} />
-
+      <div className="xp-group xp-menu">
+        <button className="xp-row" onClick={() => openSheet("achievements")}><XAnimatedIcon name="trophy" size={30}/><span className="xp-row-label">Achievements</span><span className="xp-row-value">{unlockedCount} unlocked</span><XIcon name="chevron" size={16}/></button>
+        <button className="xp-row" onClick={() => openSheet("invite")}><span className="xp-row-icon"><XIcon name="users" size={20}/></span><span className="xp-row-label">Invite friends</span><XIcon name="chevron" size={16}/></button>
+        <button className="xp-row" onClick={() => openSheet("quests")}><XAnimatedIcon name="quests" size={30}/><span className="xp-row-label">Quests</span><XIcon name="chevron" size={16}/></button>
+        <button className="xp-row" onClick={() => openSheet("privacy")}><span className="xp-row-icon"><XIcon name="shield" size={20}/></span><span className="xp-row-label">Privacy</span><span className="xp-row-value">{user.isPublic ? "Public" : "Private"}</span><XIcon name="chevron" size={16}/></button>
+      </div>
+      <XSheet open={sheet === "account"} onClose={closeSheet} title="Account information">{sheet === "account" && <div className="xp-group"><ProfileRow icon="identity" label="Secret ID" value={user.secretId}/></div>}</XSheet>
+      <XSheet open={sheet === "quests"} onClose={closeSheet} title="Quests">{sheet === "quests" && <div className="xp-detail"><XAnimatedIcon name="lock" size={64}/><h3>Quests are coming</h3><p>Seasonal activities will appear here when the quest system is ready.</p></div>}</XSheet>
+      <XSheet open={sheet === "achievements"} onClose={closeSheet} title={activeAchievement?.name ?? "Achievements"}>
+      {sheet === "achievements" && !activeAchievement && <div className="xp-sheet-stack">
       {/* Progress */}
 
       <section className="xp-section">
@@ -283,147 +259,27 @@ export default function ProfilePage({
               size={64}
               showName
               showRarity
-              onClick={() => setActiveAchievement(achievement)}
+              onClick={() => showAchievement(achievement)}
             />
           ))}
         </div>
       </section>
 
-      {/* Referral */}
-
-      <section className="xp-section">
-        <h2 className="xp-section-title">
-          Invite friends
-        </h2>
-
-        <div className="xp-referral-card">
-          <p>
-            Share your personal invitation and unlock
-            new achievements.
-          </p>
-
-          <div
-            className="xp-referral-link"
-            title={referralLink}
-          >
-            {referralLink}
-          </div>
-
-          <button
-            type="button"
-            className="xp-primary-button"
-            onClick={onCopyReferral}
-          >
-            <XIcon name="copy" size={18} />
-            Copy invitation
-          </button>
-        </div>
-      </section>
-
-      {/* Privacy */}
-
-      <section className="xp-section">
-        <h2 className="xp-group-title">Privacy</h2>
-
-        <div className="xp-group">
-          <div className="xp-row">
-            <div className="xp-row-icon">
-              <XIcon name="shield" size={18} />
-            </div>
-
-            <div className="xp-privacy-info">
-              <span>Profile visibility</span>
-
-              <small>
-                {user.isPublic
-                  ? "Public profile"
-                  : "Hidden from ranking"}
-              </small>
-            </div>
-
-            <XSwitch checked={user.isPublic} disabled={settingsBusy} aria-label="Public profile" onChange={isPublic => void onSaveSettings({ isPublic })} />
-          </div>
-        </div>
-        <p className="xp-settings-note">Public profiles display your first name, avatar, active achievement, score and referral count in rankings. Only enable this if you want others to see them.</p>
+      </div>}
+      {sheet === "achievements" && activeAchievement && <div className="xp-detail">
+        <XAchievement code={activeAchievement.code} unlocked={activeAchievement.unlocked} size={104} showRarity/>
+        <span className={`xp-sheet-status ${activeAchievement.unlocked ? "xp-sheet-status--unlocked" : ""}`}>
+          {activeAchievement.unlocked ? <XIcon name="check" size={16}/> : <XAnimatedIcon name="lock" size={22}/>} {activeAchievement.unlocked ? "Unlocked" : "Locked"}
+        </span>
+        <p>{activeAchievement.description}</p>
         {settingsError && <p role="alert" className="xp-settings-error">{settingsError}</p>}
-      </section>
-
-      {/* Achievement details */}
-
-      {activeAchievement && (
-        <div
-          className="xp-sheet-overlay"
-          onClick={() => setActiveAchievement(null)}
-        >
-          <div
-            className="xp-sheet"
-            role="dialog"
-            aria-modal="true"
-            aria-label={activeAchievement.name}
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="xp-sheet-handle" />
-
-            <button
-              type="button"
-              className="xp-sheet-close"
-              aria-label="Close achievement"
-              onClick={() => setActiveAchievement(null)}
-            >
-              <XIcon name="close" size={20} />
-            </button>
-
-            <div className="xp-sheet-art">
-              <XAchievement
-                code={activeAchievement.code}
-                unlocked={activeAchievement.unlocked}
-                size={104}
-                showRarity
-              />
-            </div>
-
-            <h2>{activeAchievement.name}</h2>
-
-            <span
-              className={`xp-sheet-status ${
-                activeAchievement.unlocked
-                  ? "xp-sheet-status--unlocked"
-                  : ""
-              }`}
-            >
-              <XIcon
-                name={
-                  activeAchievement.unlocked
-                    ? "check"
-                    : "lock"
-                }
-                size={14}
-              />
-
-              {activeAchievement.unlocked
-                ? "Unlocked"
-                : "Locked"}
-            </span>
-
-            <p>{activeAchievement.description}</p>
-            {settingsError && <p role="alert" className="xp-settings-error">{settingsError}</p>}
-            {activeAchievement.unlocked && (
-              <button type="button" className="xp-primary-button" disabled={settingsBusy}
-                onClick={() => void onSaveSettings({ selectedBadge: user.selectedBadge === activeAchievement.code ? null : activeAchievement.code })}>
-                {settingsBusy ? "Please wait…" : user.selectedBadge === activeAchievement.code ? "Remove from profile" : "Display on profile"}
-              </button>
-            )}
-
-            <button
-              type="button"
-              className="xp-primary-button"
-              onClick={() => setActiveAchievement(null)}
-            >
-              Done
-            </button>
-          </div>
-        </div>
-      )}
+        {activeAchievement.unlocked && <button type="button" className="xp-primary-button" disabled={settingsBusy} onClick={() => {haptic("tap"); void onSaveSettings({selectedBadge: user.selectedBadge === activeAchievement.code ? null : activeAchievement.code});}}>{settingsBusy ? "Please wait…" : user.selectedBadge === activeAchievement.code ? "Remove from profile" : "Display on profile"}</button>}
+        {settingsBusy && <XLoading label="Saving settings…"/>}
+        <button type="button" className="xp-secondary-button" onClick={() => {haptic("selection");setActiveAchievement(null);}}>All achievements</button>
+      </div>}
+      </XSheet>
+      <XSheet open={sheet === "invite"} onClose={closeSheet} title="Invite friends">{sheet === "invite" && <div className="xp-referral-card"><p>Share your personal invitation with friends.</p><div className="xp-referral-link" title={referralLink}>{referralLink}</div><button type="button" className="xp-primary-button" onClick={() => {haptic("tap");onCopyReferral();}}><XIcon name="copy" size={18}/>Copy invitation</button></div>}</XSheet>
+      <XSheet open={sheet === "privacy"} onClose={closeSheet} title="Privacy">{sheet === "privacy" && <div className="xp-sheet-stack"><div className="xp-group"><div className="xp-row"><div className="xp-row-icon"><XIcon name="shield" size={18}/></div><div className="xp-privacy-info"><span>Profile visibility</span><small>{user.isPublic ? "Public profile" : "Hidden from ranking"}</small></div><XSwitch checked={user.isPublic} disabled={settingsBusy} aria-label="Public profile" onChange={isPublic => {haptic("selection");void onSaveSettings({isPublic});}}/></div></div><p className="xp-settings-note">Public profiles display your first name, avatar, active achievement, score and referral count in rankings. Only enable this if you want others to see them.</p>{settingsBusy && <XLoading label="Saving settings…"/>}{settingsError && <p role="alert" className="xp-settings-error">{settingsError}</p>}</div>}</XSheet>
     </section>
   );
 }

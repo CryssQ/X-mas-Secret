@@ -562,3 +562,30 @@
 .xp-settings-note { font-size: 13px; color: var(--color-text-muted); margin: 8px 0 0; }
 .xp-settings-error { font-size: 13px; color: var(--color-danger); }
 .xp-primary-button:disabled { opacity: .5; cursor: default; }
+
+/* 15.6 — compact profile */
+.xp-page{gap:18px;font-family:inherit}
+.xp-heading{display:flex;align-items:center;justify-content:space-between}
+.xp-heading h1{font-size:28px;letter-spacing:-.65px}
+.xp-info-button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--color-surface);color:var(--color-gold);cursor:pointer}
+.xp-avatar{border:2px solid var(--color-gold);box-shadow:0 0 0 5px #d4b87a0b}
+.xp-identity{padding:6px 12px 12px}
+.xp-season{border-radius:999px;letter-spacing:.35px;text-transform:uppercase}
+.xp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:16px 4px;background:var(--color-surface);border-radius:18px}
+.xp-stats>div{display:grid;gap:5px;text-align:center;min-width:0;padding:0 4px}
+.xp-stats>div+div{border-left:1px solid var(--color-border)}
+.xp-stats strong{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.xp-stats span{font-size:12px;color:var(--color-text-secondary)}
+.xp-menu .xp-row{width:100%;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit;min-height:58px}
+.xp-menu .xp-row>svg:last-child{flex:none;color:var(--color-text-muted)}
+.xp-menu .xp-row-value{font-size:12px;max-width:36%}
+.xp-menu .xp-row-icon{background:transparent}
+.xp-sheet-stack,.xp-detail{display:grid;gap:16px;min-width:0}
+.xp-detail{justify-items:center;text-align:center;padding:8px 0}
+.xp-detail p,.xp-detail h3{margin:0;line-height:1.5}
+.xp-detail p{color:var(--color-text-secondary);font-size:15px}
+.xp-secondary-button{width:100%;min-height:44px;border:0;border-radius:12px;background:var(--color-surface);color:var(--color-text);font:inherit;cursor:pointer}
+.xp-menu button,.xp-info-button,.xp-primary-button,.xp-secondary-button,.xs-passport-entry{transition:transform 150ms ease,background-color 150ms ease}
+.xp-menu button:active:not(:disabled),.xp-info-button:active,.xp-primary-button:active:not(:disabled),.xp-secondary-button:active,.xs-passport-entry:active{transform:scale(.98)}
+.xp-menu button:focus-visible,.xp-info-button:focus-visible,.xp-secondary-button:focus-visible,.xs-passport-entry:focus-visible{outline:2px solid var(--color-gold);outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){.xp-menu button,.xp-info-button,.xp-primary-button,.xp-secondary-button,.xs-passport-entry{transition:none;transform:none!important}}
