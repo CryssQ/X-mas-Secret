@@ -1,3 +1,4 @@
+import { useAnimatedScore } from "../hooks/useAnimatedScore";
 import XQuests from "../components/quests/XQuests";
 import { questEvent } from "../lib/questEvents";
 import { XEffect } from '../components/motion';
@@ -15,7 +16,7 @@ import "../components/gift-animation/XGiftAnimation.css";
 import XTgs from "../components/gift-animation/XTgs";
 
 type HomePageProps = {
-  onScoreChange: (score: number) => void;
+  onScoreChange: (score: number, rank?: number | null) => void;
   score: number;
   referrals: number;
   achievements: number;
@@ -146,6 +147,7 @@ const SeasonCard = memo(function SeasonCard() {
 });
 
 export default function HomePage({score, referrals, achievements, onOpenProfile, onOpenCollection,onScoreChange}: HomePageProps) {
+  const animatedScore = useAnimatedScore(score);
   const [sheet, setSheet] = useState<"gift" | "quests" | null>(null);
   const [giftVisited, setGiftVisited] = useState(false);
   const [progress, setProgress] = useState<{owned:number; total:number; limited:boolean} | null>(null);
@@ -183,7 +185,7 @@ export default function HomePage({score, referrals, achievements, onOpenProfile,
       <img src="/assets/ornaments/genesis/xmas-stocking.webp" alt="" loading="lazy"/>
       <span className="home-collection-copy"><strong>Genesis Collection</strong><small>{progress && progress.total ? `${progress.owned} of ${progress.total} types collected${progress.limited ? " (loaded items)" : ""}` : "Explore your ornaments"}</small>{progress && progress.total>0 && <span className="home-progress" role="progressbar" aria-label="Collection progress" aria-valuenow={progress.owned} aria-valuemax={progress.total} aria-valuemin={0}><span style={{width:`${100*progress.owned/progress.total}%`}}/></span>}</span><XIcon name="chevron" size={16}/>
     </button>
-    <button type="button" className="home-activity" onClick={onOpenProfile} aria-label="Open profile and activity">{[{label:"Xmas Score",value:score},{label:"Referrals",value:referrals},{label:"Achievements",value:achievements}].map(item=><span key={item.label}><strong>{item.value.toLocaleString("en-US")}</strong><small>{item.label}</small></span>)}</button>
+    <button type="button" className="home-activity" onClick={onOpenProfile} aria-label="Open profile and activity">{[{label:"Xmas Score",value:animatedScore},{label:"Referrals",value:referrals},{label:"Achievements",value:achievements}].map(item=><span key={item.label}><strong>{item.value.toLocaleString("en-US")}</strong><small>{item.label}</small></span>)}</button>
     <XSheet open={sheet === "gift"} onClose={()=>setSheet(null)} title="Daily Secret"><div className="home-gift-sheet">{giftVisited && <XDailyGift active={sheet === "gift"}/>}</div></XSheet>
     <XSheet open={sheet === "quests"} onClose={()=>setSheet(null)} title="Quests">{sheet === "quests" && <XQuests onScoreChange={onScoreChange}/>}</XSheet>
   </section>;

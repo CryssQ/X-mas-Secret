@@ -444,7 +444,7 @@ function App() {
 
         {tab === "home" && (
           <HomePage
-            onScoreChange={score => setUser(previous => previous ? {...previous, score} : previous)}
+            onScoreChange={(score, rank) => {setUser(previous => previous ? {...previous, score} : previous); if(rank !== undefined) setGlobalRank(rank);}}
             score={user.score}
             referrals={user.referrals}
             achievements={unlockedAchievements}
@@ -459,7 +459,7 @@ function App() {
 
         {tab === "profile" && (
           <ProfilePage
-            onScoreChange={score => setUser(previous => previous ? {...previous, score} : previous)}
+            onScoreChange={(score, rank) => {setUser(previous => previous ? {...previous, score} : previous); if(rank !== undefined) setGlobalRank(rank);}}
             user={user}
             displayName={displayName}
             selectedBadge={selectedBadge}

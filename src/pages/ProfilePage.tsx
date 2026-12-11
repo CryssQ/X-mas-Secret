@@ -1,3 +1,4 @@
+import { useAnimatedScore } from "../hooks/useAnimatedScore";
 import XQuests from "../components/quests/XQuests";
 
 import { useEffect, useState } from "react";
@@ -18,7 +19,7 @@ import "./ProfilePage.css";
 import XPassport from "../components/passport/XPassport";
 
 type ProfilePageProps = {
-  onScoreChange: (score: number) => void;
+  onScoreChange: (score: number, rank?: number | null) => void;
   user: User;
   displayName: string;
   selectedBadge: SelectedBadge | undefined;
@@ -70,6 +71,7 @@ export default function ProfilePage({
   onCopyReferral,
   globalRank, settingsBusy, settingsError, onSaveSettings, onScoreChange,
 }: ProfilePageProps) {
+  const animatedScore = useAnimatedScore(user.score);
   const [activeAchievement, setActiveAchievement] =
     useState<Achievement | null>(null);
 
@@ -162,7 +164,7 @@ export default function ProfilePage({
       </section>
 
       <section className="xp-stats" aria-label="Profile statistics">
-        <div><strong>{user.score}</strong><span>Xmas Score</span></div>
+        <div><strong>{animatedScore}</strong><span>Xmas Score</span></div>
         <div><strong>{user.referrals}</strong><span>Referrals</span></div>
         <div><strong>{user.isPublic && globalRank !== null ? `#${globalRank}` : "—"}</strong><span>Global Rank</span></div>
       </section>
