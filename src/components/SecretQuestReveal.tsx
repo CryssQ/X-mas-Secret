@@ -27,17 +27,16 @@ export default function SecretQuestReveal({onClose}: {onClose: () => void}) {
     onCancel={event => {event.preventDefault(); if (ready) onClose();}}
     onClick={() => {if (ready) onClose();}}>
     <div className="xs-secret-unlock">
+      <strong className="xs-secret-eyebrow">Secret discovered</strong>
       <div className="xs-secret-art">
         <img src={ASSETS.badges.tree_whisperer} alt="Tree Whisperer" />
         {!ready && !reduced && <div className="xs-secret-effect" aria-hidden="true"><Suspense fallback={null}><Player path="/assets/effects/achievement.json" onFinish={() => setReady(true)} /></Suspense></div>}
       </div>
-      <strong className="xs-secret-eyebrow">Secret quest completed</strong>
       <h2 id="xs-secret-title">Tree Whisperer</h2>
-      <p>The tree listens to those who believe.</p>
-      <strong>Secret badge unlocked</strong>
-      <p>+25 Xmas Score available to claim when Quests opens.</p>
-      <button ref={button} type="button" className="xs-secret-continue" disabled={!ready}
-        onClick={event => {event.stopPropagation(); if (ready) onClose();}}>{ready ? "Tap anywhere to continue" : "Unlocking…"}</button>
+      <p className="xs-secret-subtitle">Secret badge unlocked</p>
+      <span className="xs-secret-reward">+25 Xmas Score <small>To claim</small></span>
+      <button ref={button} type="button" className="xs-secret-continue" disabled={!ready} aria-hidden={!ready}
+        onClick={event => {event.stopPropagation(); if (ready) onClose();}}>Tap anywhere to continue</button>
     </div>
   </dialog>;
 }
