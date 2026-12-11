@@ -1,12 +1,39 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { sql } from './_lib/db.js';
 import { verifyTelegramInitData } from './_lib/telegram.js';
+import { readQuests } from './_lib/questCatalog.js';
+
 export default async function handler(req: VercelRequest,res: VercelResponse) {
-  res.setHeader('Cache-Control','no-store');
-  if(req.method!=='POST') return res.status(405).json({error:'METHOD'});
+  res.setHeader('Cache-Control','private, no-store');
+  res.setHeader('Vary','Authorization');
+  if(req.method!=='GET' && req.method!=='POST') {
+    res.setHeader('Allow','GET, POST');
+    return res.status(405).json({error:'METHOD'});
+  }
   const auth=req.headers.authorization;
   const user=auth?.startsWith('tma ')?verifyTelegramInitData(auth.slice(4)):null;
   if(!user) return res.status(401).json({error:'AUTH'});
+  try {
+    const account=await sql`SELECT 1 FROM users WHERE telegram_id=${user.id}`;
+    if(!account.length) return res.status(404).json({error:'USER_NOT_FOUND'});
+    if(req.method==='GET') {
+      const action=req.query.action ?? 'progress';
+      if(action!=='catalog' && action!=='progress' && action!=='stats') return res.status(400).json({error:'INVALID_ACTION'});
+      await sql`SELECT xs_quest_sync(${user.id})`;
+      const data=await readQuests(user.id);
+      if(action==='stats') return res.status(200).json({success:true,stats:data.stats,dayKey:data.dayKey,nextResetAt:data.nextResetAt,score:data.score});
+      return res.status(200).json({success:true,...data});
+    }
+    if(req.body?.action==='claim') {
+      const {questCode,periodKey}=req.body;
+      if(typeof questCode!=='string'||! /^[a-z][a-z0-9_]{0,79}$/.test(questCode)||typeof periodKey!=='string'||! /^(once|\d{4}-\d{2}-\d{2})$/.test(periodKey)) return res.status(400).json({error:'INVALID_CLAIM'});
+      const rows=await sql`SELECT xs_quest_claim(${user.id},${questCode},${periodKey}) AS result`;
+      const result=rows[0]?.result;
+      if(!result || typeof result!=='object') throw new Error('Missing claim result');
+      if(result.error) return res.status(result.error==='USER_NOT_FOUND'?404:409).json({error:result.error});
+      return res.status(200).json({success:true,questCode,periodKey,score:Number(result.score),awarded:Number(result.awarded)});
+    }
+    if(req.body?.action!==undefined && req.body.action!=='event') return res.status(400).json({error:'INVALID_ACTION'});
   const {event,id}=req.body??{};
   if(!['tree_tap','passport_open'].includes(event)||typeof id!=='string'||! /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return res.status(400).json({error:'INVALID_EVENT'});
   try {
@@ -19,4 +46,9 @@ export default async function handler(req: VercelRequest,res: VercelResponse) {
     return res.status(200).json({success:true, badge: badges[0] ?? null});
   }
   catch(error){console.error('Quest event failed',error);return res.status(500).json({error:'EVENT_FAILED'});}
+
+  } catch(error) {
+    console.error('Quest API failed',error);
+    return res.status(500).json({error:'QUEST_API_FAILED'});
+  }
 }
