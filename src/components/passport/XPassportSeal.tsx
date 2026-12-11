@@ -10,21 +10,23 @@ export default function XPassportSeal({active,unlocked,onDiscover}:{active:boole
   const [dragging,setDragging] = useState(false);
   const value = useRef(unlocked?0:135);
   const pending=useRef(false);
+  const aligned=useRef(unlocked);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState(false);
-  useEffect(()=>{if(unlocked){value.current=0;setAngle(0);setSolved(true);}},[unlocked]);
-  async function discover(){if(!active||!solved||unlocked||pending.current)return;pending.current=true;setBusy(true);setError(false);try{await onDiscover(normalize(value.current+180)-180);}catch{setError(true);}finally{pending.current=false;setBusy(false);}}
+  useEffect(()=>{if(unlocked){aligned.current=true;value.current=0;setAngle(0);setSolved(true);}},[unlocked]);
+  async function discover(){if(!active||!solved||!aligned.current||drag.current||distance(value.current)>5||unlocked||pending.current)return;pending.current=true;setBusy(true);setError(false);try{await onDiscover(normalize(value.current+180)-180);}catch{setError(true);}finally{pending.current=false;setBusy(false);}}
   const drag = useRef<{id:number;last:number;start:number}|null>(null);
   const svg = useRef<SVGSVGElement>(null);
   const lastTick = useRef(0);
-  useEffect(()=>{if(!active){const d=drag.current;if(d){value.current=d.start;setAngle(d.start);}drag.current=null;setDragging(false);}},[active]);
+  useEffect(()=>{if(!active){const d=drag.current;if(d){value.current=d.start;setAngle(d.start);}drag.current=null;setDragging(false);if(!unlocked){aligned.current=false;value.current=135;setAngle(135);setSolved(false);setError(false);}}},[active,unlocked]);
   function update(next:number) {
+    aligned.current=false;setSolved(false);
     const old=value.current; value.current=next;setAngle(next);
     const now=performance.now();
     if(Math.floor(old/30)!==Math.floor(next/30)&&now-lastTick.current>90){lastTick.current=now;haptic('selection');}
   }
   function finish(){
-    if(distance(value.current)<=5){const target=Math.round(value.current/360)*360;value.current=target;setAngle(target);setSolved(true);haptic('success');}
+    if(distance(value.current)<=5){const target=Math.round(value.current/360)*360;value.current=target;setAngle(target);aligned.current=true;setSolved(true);haptic('success');}
   }
   function polar(e:PointerEvent<SVGGElement>){
     const matrix=svg.current?.getScreenCTM();if(!matrix)return null;
@@ -64,7 +66,7 @@ export default function XPassportSeal({active,unlocked,onDiscover}:{active:boole
         <path className="xp-seal-star" d="M150 103L160 140L197 150L160 160L150 197L140 160L103 150L140 140Z" fill={solved?'#f1dfb2':'#30483a'} stroke="#d4b87a" strokeWidth="1.5"/>
       </g>
     </svg>
-    {active&&solved&&!unlocked&&<button type="button" data-seal-control="star" className="xp-seal-discover" disabled={busy} aria-label="Discover Hidden Star" aria-busy={busy} onClick={()=>void discover()}/>}
+    {active&&solved&&!dragging&&distance(angle)<=5&&!unlocked&&<button type="button" data-seal-control="star" className="xp-seal-discover" disabled={busy} aria-label="Discover Hidden Star" aria-busy={busy} onClick={()=>void discover()}/>}
     {active&&error&&!unlocked&&<span className="xp-seal-error" role="alert">Try the star again.</span>}
     {active&&!solved&&<div className="xp-seal-keys" data-seal-control="buttons"><button type="button" aria-label="Rotate seal left" onClick={()=>step(-5)}>‹</button><button type="button" aria-label="Rotate seal right" onClick={()=>step(5)}>›</button></div>}
     <span className="xp-seal-status" role="status">{solved?'The seal is unlocked.':''}</span>
