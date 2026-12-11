@@ -1,5 +1,5 @@
 import { useAnimatedScore } from "../hooks/useAnimatedScore";
-import XQuests from "../components/quests/XQuests";
+import XQuests, {type QuestDestination} from "../components/quests/XQuests";
 
 import { useEffect, useState } from "react";
 import {
@@ -19,6 +19,9 @@ import "./ProfilePage.css";
 import XPassport from "../components/passport/XPassport";
 
 type ProfilePageProps = {
+  questDestination: QuestDestination|null;
+  onQuestConsumed:()=>void;
+  onQuestNavigate:(target:QuestDestination)=>void;
   onScoreChange: (score: number, rank?: number | null) => void;
   user: User;
   displayName: string;
@@ -69,7 +72,7 @@ export default function ProfilePage({
   referralLink,
   achievements,
   onCopyReferral,
-  globalRank, settingsBusy, settingsError, onSaveSettings, onScoreChange,
+  globalRank, settingsBusy, settingsError, onSaveSettings, onScoreChange,questDestination,onQuestConsumed,onQuestNavigate,
 }: ProfilePageProps) {
   const animatedScore = useAnimatedScore(user.score);
   const [activeAchievement, setActiveAchievement] =
@@ -83,6 +86,8 @@ export default function ProfilePage({
 
   const [sheet, setSheet] = useState<"achievements" | "invite" | "privacy" | "quests" | "account" | null>(null);
   const [questHistory,setQuestHistory]=useState(false);
+  const [passportRequest,setPassportRequest]=useState(0);
+  useEffect(()=>{if(questDestination==='passport'){setSheet(null);setPassportRequest(n=>n+1);onQuestConsumed();}else if(questDestination==='badges'){setActiveAchievement(null);setSheet('achievements');onQuestConsumed();}},[questDestination,onQuestConsumed]);
   useEffect(()=>{if(sheet!=="quests")setQuestHistory(false);},[sheet]);
   function openSheet(next: typeof sheet) { haptic("tap"); setActiveAchievement(null); setSheet(next); }
   function showAchievement(achievement: Achievement) { haptic("tap"); setActiveAchievement(achievement); setSheet("achievements"); }
@@ -170,7 +175,7 @@ export default function ProfilePage({
         <div><strong>{user.referrals}</strong><span>Referrals</span></div>
         <div><strong>{user.isPublic && globalRank !== null ? `#${globalRank}` : "—"}</strong><span>Global Rank</span></div>
       </section>
-      <XPassport user={user} globalRank={globalRank} />
+      <XPassport openRequest={passportRequest} user={user} globalRank={globalRank} />
       <div className="xp-group xp-menu">
         <button className="xp-row" onClick={() => openSheet("achievements")}><span className="xp-row-icon"><XIcon name="trophy" size={22} strokeWidth={1.5}/></span><span className="xp-row-label">Achievements</span><span className="xp-row-value">{unlockedCount} unlocked</span><XIcon name="chevron" size={16}/></button>
         <button className="xp-row" onClick={() => openSheet("invite")}><span className="xp-row-icon"><XIcon name="users" size={22} strokeWidth={1.5}/></span><span className="xp-row-label">Invite friends</span><XIcon name="chevron" size={16}/></button>
@@ -178,7 +183,7 @@ export default function ProfilePage({
         <button className="xp-row" onClick={() => openSheet("privacy")}><span className="xp-row-icon"><XIcon name="shield" size={22} strokeWidth={1.5}/></span><span className="xp-row-label">Privacy</span><span className="xp-row-value">{user.isPublic ? "Public" : "Private"}</span><XIcon name="chevron" size={16}/></button>
       </div>
       <XSheet open={sheet === "account"} onClose={closeSheet} title="Account information">{sheet === "account" && <div className="xp-group"><ProfileRow icon="identity" label="Secret ID" value={user.secretId}/></div>}</XSheet>
-      <XSheet open={sheet === "quests"} onClose={closeSheet} title="Quests" headerAction={<button type="button" className="xq-history-button" aria-label="Reward history" aria-pressed={questHistory} onClick={()=>setQuestHistory(v=>!v)}><XIcon name="history" size={22}/></button>}>{sheet === "quests" && <XQuests onScoreChange={onScoreChange} historyOpen={questHistory} onHistoryChange={setQuestHistory}/>}</XSheet>
+      <XSheet open={sheet === "quests"} onClose={closeSheet} title="Quests" headerAction={<button type="button" className="xq-history-button" aria-label="Reward history" aria-pressed={questHistory} onClick={()=>setQuestHistory(v=>!v)}><XIcon name="history" size={22}/></button>}>{sheet === "quests" && <XQuests onNavigate={target=>{setSheet(null);onQuestNavigate(target);}} onScoreChange={onScoreChange} historyOpen={questHistory} onHistoryChange={setQuestHistory}/>}</XSheet>
       <XSheet open={sheet === "achievements"} onClose={closeSheet} title={activeAchievement?.name ?? "Achievements"}>
       {sheet === "achievements" && !activeAchievement && <div className="xp-sheet-stack">
       {/* Progress */}

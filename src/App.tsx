@@ -61,6 +61,8 @@ const REFERRAL_MILESTONES: ReferralMilestone[] = [
 ];
 
 function App() {
+  const [questDestination,setQuestDestination]=useState<import("./components/quests/XQuests").QuestDestination|null>(null);
+  function navigateQuest(target:import("./components/quests/XQuests").QuestDestination){setQuestDestination(target);setTab(target==="passport"||target==="badges"?"profile":"home");}
   const [tab, setTab] = useState<Tab>("home");
 
   const [user, setUser] =
@@ -444,6 +446,7 @@ function App() {
 
         {tab === "home" && (
           <HomePage
+            questDestination={questDestination} onQuestConsumed={()=>setQuestDestination(null)} onQuestNavigate={navigateQuest}
             onScoreChange={(score, rank) => {setUser(previous => previous ? {...previous, score} : previous); if(rank !== undefined) setGlobalRank(rank);}}
             score={user.score}
             referrals={user.referrals}
@@ -459,6 +462,7 @@ function App() {
 
         {tab === "profile" && (
           <ProfilePage
+            questDestination={questDestination} onQuestConsumed={()=>setQuestDestination(null)} onQuestNavigate={navigateQuest}
             onScoreChange={(score, rank) => {setUser(previous => previous ? {...previous, score} : previous); if(rank !== undefined) setGlobalRank(rank);}}
             user={user}
             displayName={displayName}

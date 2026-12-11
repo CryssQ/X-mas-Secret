@@ -19,6 +19,7 @@ export type TelegramWebApp = {
   isVersionAtLeast?: (version: string) => boolean;
   shareToStory?: (mediaUrl: string, params?: { text?: string; widget_link?: { url: string; name?: string } }) => void;
   downloadFile?: (params: {url: string; file_name: string}, callback?: (accepted: boolean) => void) => void;
+  openTelegramLink?: (url: string) => void;
   openLink?: (url: string) => void;
   HapticFeedback?: { impactOccurred: (style: 'light') => void; selectionChanged: () => void; notificationOccurred: (type: 'success' | 'error') => void };
   ready: () => void;

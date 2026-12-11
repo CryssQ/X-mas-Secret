@@ -1,5 +1,6 @@
 
 export const iconPaths = {
+  community: <path d="M3 10 21 3l-5 18-5-7-8-4zM11 14l10-11"/>,
   tree: <path d="M12 2 5 10h4l-6 8h8v4h2v-4h8l-6-8h4z" />,
   calendar: <><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6M17 2v6M3 10h18M8 15h3"/></>,
   share: <><path d="M12 15V3m-4 4 4-4 4 4M5 11v9h14v-9"/></>,

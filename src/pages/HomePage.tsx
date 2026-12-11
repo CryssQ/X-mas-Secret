@@ -1,5 +1,5 @@
 import { useAnimatedScore } from "../hooks/useAnimatedScore";
-import XQuests from "../components/quests/XQuests";
+import XQuests, {type QuestDestination} from "../components/quests/XQuests";
 import { questEvent } from "../lib/questEvents";
 import { XEffect } from '../components/motion';
 import { haptic } from '../hooks/useHaptic';
@@ -16,6 +16,9 @@ import "../components/gift-animation/XGiftAnimation.css";
 import XTgs from "../components/gift-animation/XTgs";
 
 type HomePageProps = {
+  questDestination: QuestDestination|null;
+  onQuestConsumed:()=>void;
+  onQuestNavigate:(target:QuestDestination)=>void;
   onScoreChange: (score: number, rank?: number | null) => void;
   score: number;
   referrals: number;
@@ -146,12 +149,13 @@ const SeasonCard = memo(function SeasonCard() {
   );
 });
 
-export default function HomePage({score, referrals, achievements, onOpenProfile, onOpenCollection,onScoreChange}: HomePageProps) {
+export default function HomePage({score, referrals, achievements, onOpenProfile, onOpenCollection,onScoreChange,questDestination,onQuestConsumed,onQuestNavigate}: HomePageProps) {
   const animatedScore = useAnimatedScore(score);
   const [sheet, setSheet] = useState<"gift" | "quests" | null>(null);
   const [questHistory,setQuestHistory]=useState(false);
   useEffect(()=>{if(sheet!=="quests")setQuestHistory(false);},[sheet]);
   const [giftVisited, setGiftVisited] = useState(false);
+  useEffect(()=>{if(questDestination==='gift'){setGiftVisited(true);setSheet('gift');onQuestConsumed();}else if(questDestination==='tree'){setSheet(null);document.querySelector<HTMLButtonElement>('.xm-tree')?.scrollIntoView({block:'center'});document.querySelector<HTMLButtonElement>('.xm-tree')?.focus({preventScroll:true});onQuestConsumed();}},[questDestination,onQuestConsumed]);
   const [progress, setProgress] = useState<{owned:number; total:number; limited:boolean} | null>(null);
   useEffect(() => {
     if (sheet === "gift") return;
@@ -189,6 +193,6 @@ export default function HomePage({score, referrals, achievements, onOpenProfile,
     </button>
     <button type="button" className="home-activity" onClick={onOpenProfile} aria-label="Open profile and activity">{[{label:"Xmas Score",value:animatedScore},{label:"Referrals",value:referrals},{label:"Achievements",value:achievements}].map(item=><span key={item.label}><strong>{item.value.toLocaleString("en-US")}</strong><small>{item.label}</small></span>)}</button>
     <XSheet open={sheet === "gift"} onClose={()=>setSheet(null)} title="Daily Secret"><div className="home-gift-sheet">{giftVisited && <XDailyGift active={sheet === "gift"}/>}</div></XSheet>
-    <XSheet open={sheet === "quests"} onClose={()=>setSheet(null)} title="Quests" headerAction={<button type="button" className="xq-history-button" aria-label="Reward history" aria-pressed={questHistory} onClick={()=>setQuestHistory(v=>!v)}><XIcon name="history" size={22}/></button>}>{sheet === "quests" && <XQuests onScoreChange={onScoreChange} historyOpen={questHistory} onHistoryChange={setQuestHistory}/>}</XSheet>
+    <XSheet open={sheet === "quests"} onClose={()=>setSheet(null)} title="Quests" headerAction={<button type="button" className="xq-history-button" aria-label="Reward history" aria-pressed={questHistory} onClick={()=>setQuestHistory(v=>!v)}><XIcon name="history" size={22}/></button>}>{sheet === "quests" && <XQuests onNavigate={target=>{setSheet(null);onQuestNavigate(target);}} onScoreChange={onScoreChange} historyOpen={questHistory} onHistoryChange={setQuestHistory}/>}</XSheet>
   </section>;
 }

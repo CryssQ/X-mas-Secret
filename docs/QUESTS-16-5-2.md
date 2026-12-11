@@ -1,0 +1,2 @@
+# 16.5.2
+Run migrations/community-quest.sql in Neon before deployment. Existing bot token, bot administrator in @xmas_secret. Join is optional. Check uses verified Telegram ID and fixed channel. Completion is permanent once verified; leaving does not revoke score. Claim uses existing atomic engine. Test member/nonmember, bot permission failure, repeated check/claim, navigation from both pages, passport privacy, daily cooldown, and other sheets. No new dependencies. Social share tasks remain hidden. Full availability audit deferred.

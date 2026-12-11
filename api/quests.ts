@@ -24,6 +24,20 @@ export default async function handler(req: VercelRequest,res: VercelResponse) {
       if(action==='stats') return res.status(200).json({success:true,stats:data.stats,dayKey:data.dayKey,nextResetAt:data.nextResetAt,score:data.score});
       return res.status(200).json({success:true,...data});
     }
+    if(req.body?.action==='check_community') {
+      const token=process.env.TELEGRAM_BOT_TOKEN;
+      if(!token) return res.status(503).json({error:'CHANNEL_UNAVAILABLE'});
+      const existing=await sql`SELECT completed_at FROM user_quests WHERE user_id=${user.id} AND quest_code='join_community' AND period_key='once'`;
+      if(existing[0]?.completed_at) return res.status(200).json({success:true,member:true});
+      try {
+        const response=await fetch(`https://api.telegram.org/bot${token}/getChatMember`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:'@xmas_secret',user_id:Number(user.id)}),signal:AbortSignal.timeout(8000)});
+        const payload=await response.json();
+        if(!response.ok||!payload.ok||!payload.result) return res.status(503).json({error:'CHANNEL_UNAVAILABLE'});
+        const member=['creator','administrator','member'].includes(payload.result.status)||(payload.result.status==='restricted'&&payload.result.is_member===true);
+        if(member) await sql`SELECT xs_quest_progress(${user.id},'join_community','once',1)`;
+        return res.status(200).json({success:true,member});
+      } catch { return res.status(503).json({error:'CHANNEL_UNAVAILABLE'}); }
+    }
     if(req.body?.action==='claim') {
       const {questCode,periodKey}=req.body;
       if(typeof questCode!=='string'||! /^[a-z][a-z0-9_]{0,79}$/.test(questCode)||typeof periodKey!=='string'||! /^(once|\d{4}-\d{2}-\d{2})$/.test(periodKey)) return res.status(400).json({error:'INVALID_CLAIM'});
