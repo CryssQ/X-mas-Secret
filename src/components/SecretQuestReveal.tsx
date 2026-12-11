@@ -35,7 +35,7 @@ export default function SecretQuestReveal({discovery,onClose}: {discovery: Secre
     <div className="xs-secret-unlock">
       <strong className="xs-secret-eyebrow">Secret discovered</strong>
       <div className="xs-secret-art">
-        {(isTree || discovery.code === "hidden_star") ? <img src={isTree ? ASSETS.badges.tree_whisperer : ASSETS.badges.hidden_star} alt={discovery.title} /> : <svg className="xs-secret-symbol" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5 95 50 50 95 5 50Z" fill="#20372b" stroke="#d4b87a" strokeWidth="2"/><path d="M50 20 57 40 80 50 57 60 50 80 43 60 20 50 43 40Z" fill="#ead7a9"/></svg>}
+        {(isTree || discovery.code === "hidden_star" || discovery.code === "secret_code") ? <img src={isTree ? ASSETS.badges.tree_whisperer : discovery.code === "secret_code" ? ASSETS.badges.codebreaker : ASSETS.badges.hidden_star} alt={discovery.title} /> : <svg className="xs-secret-symbol" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5 95 50 50 95 5 50Z" fill="#20372b" stroke="#d4b87a" strokeWidth="2"/><path d="M50 20 57 40 80 50 57 60 50 80 43 60 20 50 43 40Z" fill="#ead7a9"/></svg>}
         {!ready && !reduced && <div className="xs-secret-effect" aria-hidden="true"><Suspense fallback={null}><Player path={`/assets/effects/${effect}.json`} onFinish={() => setReady(true)} /></Suspense></div>}
       </div>
       <h2 id="xs-secret-title">{discovery.title}</h2>

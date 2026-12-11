@@ -7,6 +7,7 @@ export const ASSETS = {
   },
 
   badges: {
+    codebreaker: "/assets/badges/codebreaker.webp",
     hidden_star: "/assets/badges/hidden-star.webp",
     tree_whisperer: "/assets/badges/tree-whisperer.webp",
     first_snow: "/assets/badges/first-snow.webp",

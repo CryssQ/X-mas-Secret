@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { haptic } from '../../hooks/useHaptic';
 import './XRedeemCode.css';
+import { QUEST_REVEAL_EVENT, type SecretDiscovery } from '../../lib/questEvents';
 export default function XRedeemCode(){
  const [code,setCode]=useState('');
  const [busy,setBusy]=useState(false);
@@ -14,7 +15,7 @@ export default function XRedeemCode(){
   try{
    const response=await fetch('/api/redeem',{method:'POST',headers:{Authorization:`tma ${window.Telegram?.WebApp?.initData??''}`,'Content-Type':'application/json'},body:JSON.stringify({code}),signal:AbortSignal.timeout(12000)});
    const data=await response.json();
-   if(response.ok&&data.status==='redeemed'){setSuccess(true);setMessage('Code redeemed successfully.');setCode('');haptic('success');}
+   if(response.ok&&data.status==='redeemed'){setSuccess(true);setMessage('Code redeemed successfully.');setCode('');haptic('success');if(data.discovery?.code && data.discovery?.completedAt) window.dispatchEvent(new CustomEvent<SecretDiscovery>(QUEST_REVEAL_EVENT,{detail:data.discovery}));}
    else {setMessage(data.status==='already_redeemed'?'You have already redeemed this code.':data.status==='rate_limited'?'Too many attempts. Try again in a minute.':data.status==='invalid'?'Invalid or inactive code.':data.status==='unauthorized'?'Reopen Xmas Secret and try again.':'Could not redeem code. Try again.');haptic('error');}
   }catch{setMessage('Could not confirm redemption. Try again.');haptic('error');}
   finally{pending.current=false;setBusy(false);}
