@@ -17,6 +17,7 @@ export type TelegramWebApp = {
     };
   };
   isVersionAtLeast?: (version: string) => boolean;
+  shareMessage?: (messageId: string, callback?: (sent: boolean) => void) => void;
   shareToStory?: (mediaUrl: string, params?: { text?: string; widget_link?: { url: string; name?: string } }) => void;
   downloadFile?: (params: {url: string; file_name: string}, callback?: (accepted: boolean) => void) => void;
   openTelegramLink?: (url: string) => void;

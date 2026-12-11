@@ -1,0 +1,5 @@
+.x-referral-share{display:flex;flex-direction:column;gap:12px;text-align:center;min-width:0}
+.x-referral-share>img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#192820;border-radius:14px}
+.x-referral-share>h3{font-size:20px;margin:4px 0 0;color:var(--color-text)}
+.x-referral-share>p{font-size:14px;line-height:1.5;margin:0;color:var(--color-text-secondary)}
+.x-referral-share>button{min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}

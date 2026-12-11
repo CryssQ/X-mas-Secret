@@ -1,3 +1,4 @@
+import XReferralShare from "../components/ui/XReferralShare";
 import XRedeemCode from "../components/ui/XRedeemCode";
 import { useAnimatedScore } from "../hooks/useAnimatedScore";
 import XQuests, {type QuestDestination} from "../components/quests/XQuests";
@@ -290,7 +291,7 @@ export default function ProfilePage({
         <button type="button" className="xp-secondary-button" onClick={() => {haptic("selection");setActiveAchievement(null);}}>All achievements</button>
       </div>}
       </XSheet>
-      <XSheet open={sheet === "invite"} onClose={closeSheet} title="Invite friends">{sheet === "invite" && <div className="xp-referral-card"><p>Share your personal invitation with friends.</p><div className="xp-referral-link" title={referralLink}>{referralLink}</div><button type="button" className="xp-primary-button" onClick={() => {haptic("tap");onCopyReferral();}}><XIcon name="copy" size={18}/>Copy invitation</button></div>}</XSheet>
+      <XSheet open={sheet === "invite"} onClose={closeSheet} title="Invite friends">{sheet === "invite" && <XReferralShare link={referralLink} onCopy={onCopyReferral}/>}</XSheet>
       <XSheet open={sheet === "privacy"} onClose={closeSheet} title="Privacy">{sheet === "privacy" && <div className="xp-sheet-stack"><div className="xp-group"><div className="xp-row"><div className="xp-row-icon"><XIcon name="shield" size={18}/></div><div className="xp-privacy-info"><span>Profile visibility</span><small>{user.isPublic ? "Public profile" : "Hidden from ranking"}</small></div><XSwitch checked={user.isPublic} disabled={settingsBusy} aria-label="Public profile" onChange={isPublic => {haptic("selection");void onSaveSettings({isPublic});}}/></div></div><p className="xp-settings-note">Public profiles display your first name, avatar, active achievement, score and referral count in rankings. Only enable this if you want others to see them.</p>{settingsBusy && <XLoading label="Saving settings…"/>}{settingsError && <p role="alert" className="xp-settings-error">{settingsError}</p>}</div>}</XSheet>
     </section>
   );
