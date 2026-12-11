@@ -71,19 +71,27 @@ function App() {
   const seenSecrets = useRef(new Set<string>());
   const [secretQueue, setSecretQueue] = useState<SecretDiscovery[]>([]);
   const activeSecret = secretQueue[0];
+  function revealKey(account: string, discovery: SecretDiscovery) {
+    return `xs:secret-reveal:v2:${account}:${discovery.code}:${discovery.periodKey}:${discovery.completedAt ?? 'legacy'}`;
+  }
+  function closeSecret() {
+    if (!activeSecret || !user) return;
+    try { localStorage.setItem(revealKey(user.secretId, activeSecret), '1'); } catch { /* Session dedup remains available */ }
+    setSecretQueue(previous => previous.slice(1));
+  }
   useEffect(() => {
     if (!user?.secretId) return;
     const account = user.secretId;
     function receiveSecret(event: Event) {
       const discovery = (event as CustomEvent<SecretDiscovery>).detail;
       if (!discovery?.code || !discovery.periodKey || !discovery.title) return;
-      const key = `xs:secret-reveal:v1:${account}:${discovery.code}:${discovery.periodKey}`;
+      const key = revealKey(account, discovery);
       if (seenSecrets.current.has(key)) return;
       seenSecrets.current.add(key);
       const badge = discovery.badge;
       if (badge) setUser(previous => previous && !previous.badges.some(b => b.code === badge.code)
         ? {...previous, badges: [...previous.badges, badge]} : previous);
-      try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch { /* Session dedup remains available */ }
+      try { if (localStorage.getItem(key)) return; } catch { /* Session dedup remains available */ }
       setSecretQueue(previous => [...previous, discovery]);
     }
     window.addEventListener(QUEST_REVEAL_EVENT, receiveSecret);
@@ -495,7 +503,7 @@ function App() {
 
       <XWelcome open={rankingPrompt} busy={joiningRanking} error={joinError}
         onJoin={() => void joinRanking()} onPrivate={dismissRankingPrompt} />
-      {activeSecret && <SecretQuestReveal key={`${activeSecret.code}:${activeSecret.periodKey}`} discovery={activeSecret} onClose={() => setSecretQueue(previous => previous.slice(1))} />}
+      {activeSecret && <SecretQuestReveal key={`${activeSecret.code}:${activeSecret.periodKey}`} discovery={activeSecret} onClose={closeSecret} />}
 
       <XNavigation
         activeTab={tab}

@@ -1,6 +1,6 @@
 import type { UserBadge } from '../types';
 export const QUEST_REVEAL_EVENT = 'xs:quest-reveal';
-export type SecretDiscovery = { code: string; periodKey: string; title: string; score: number; badge: UserBadge | null };
+export type SecretDiscovery = { code: string; periodKey: string; completedAt?: string; title: string; score: number; badge: UserBadge | null };
 export function questEvent(event: 'tree_tap'|'passport_open') {
   const initData=window.Telegram?.WebApp?.initData;
   if(!initData || !globalThis.crypto?.randomUUID) return;

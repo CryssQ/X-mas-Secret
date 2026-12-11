@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ASSETS } from "../config/assets";
 import type { SecretDiscovery } from "../lib/questEvents";
 const Player = lazy(() => import("./gift-animation/XGiftPlayer"));
@@ -17,7 +18,7 @@ export default function SecretQuestReveal({discovery,onClose}: {discovery: Secre
     if (!el) return;
     const previous = document.activeElement;
     const overflow = document.body.style.overflow;
-    el.showModal();
+    if (!el.open) el.showModal();
     document.body.style.overflow = "hidden";
     const fallback = window.setTimeout(() => setReady(true), reduced ? 350 : 12000);
     return () => {
@@ -28,7 +29,7 @@ export default function SecretQuestReveal({discovery,onClose}: {discovery: Secre
     };
   }, [reduced]);
   useEffect(() => { if (ready) button.current?.focus({preventScroll:true}); }, [ready]);
-  return <dialog ref={dialog} className="xs-secret-reveal" aria-labelledby="xs-secret-title"
+  return createPortal(<dialog ref={dialog} className="xs-secret-reveal" aria-labelledby="xs-secret-title"
     onCancel={event => {event.preventDefault(); if (ready) finish();}}
     onClick={() => {if (ready) finish();}}>
     <div className="xs-secret-unlock">
@@ -43,5 +44,5 @@ export default function SecretQuestReveal({discovery,onClose}: {discovery: Secre
       <button ref={button} type="button" className="xs-secret-continue" disabled={!ready} aria-hidden={!ready}
         onClick={event => {event.stopPropagation(); if (ready) finish();}}>Tap anywhere to continue</button>
     </div>
-  </dialog>;
+  </dialog>, document.body);
 }

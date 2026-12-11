@@ -43,7 +43,7 @@ export default async function handler(req: VercelRequest,res: VercelResponse) {
       if(typeof angle!=='number'||!Number.isFinite(angle)||Math.abs(angle)>5) return res.status(400).json({error:'INVALID_SEAL'});
       const result=await sql`SELECT xs_hidden_star(${user.id},${angle}::double precision) AS unlocked`;
       if(!result[0]?.unlocked) return res.status(409).json({error:'SEAL_UNAVAILABLE'});
-      const rows=await sql`SELECT q.code,q.title,'once' AS "periodKey",(SELECT sum(amount) FROM quest_rewards WHERE quest_code=q.code AND kind='score' AND delivery='claim') AS score,jsonb_build_object('code',b.code,'title',b.title,'description',b.description,'icon',b.icon,'category',b.category) AS badge FROM quests q JOIN badges b ON b.code=q.code JOIN user_badges ub ON ub.badge_code=b.code AND ub.user_id=${user.id} WHERE q.code='hidden_star'`;
+      const rows=await sql`SELECT q.code,q.title,'once' AS "periodKey",uq.completed_at AS "completedAt",(SELECT sum(amount) FROM quest_rewards WHERE quest_code=q.code AND kind='score' AND delivery='claim') AS score,jsonb_build_object('code',b.code,'title',b.title,'description',b.description,'icon',b.icon,'category',b.category) AS badge FROM quests q JOIN badges b ON b.code=q.code JOIN user_badges ub ON ub.badge_code=b.code AND ub.user_id=${user.id} JOIN user_quests uq ON uq.user_id=ub.user_id AND uq.quest_code=q.code AND uq.period_key='once' WHERE q.code='hidden_star' AND uq.completed_at IS NOT NULL`;
       if(!rows[0]) throw new Error('Missing hidden star badge');
       return res.status(200).json({success:true,discovery:{...rows[0],score:Number(rows[0].score)}});
     }
@@ -64,7 +64,7 @@ export default async function handler(req: VercelRequest,res: VercelResponse) {
     const known = new Set(before.map(r => `${r.quest_code}:${r.period_key}`));
     await sql`SELECT xs_quest_event(${user.id},${event},${id}::uuid)`;
     const completed = await sql`
-      SELECT q.code, q.title, uq.period_key AS "periodKey",
+      SELECT q.code, q.title, uq.period_key AS "periodKey", uq.completed_at AS "completedAt",
         COALESCE((SELECT sum(r.amount) FROM quest_rewards r WHERE r.quest_code=q.code AND r.kind='score' AND r.delivery='claim'),0) AS score,
         (SELECT jsonb_build_object('code',b.code,'title',b.title,'description',b.description,'icon',b.icon,'category',b.category)
          FROM quest_rewards r JOIN badges b ON b.code=r.asset_code JOIN user_badges ub ON ub.badge_code=b.code AND ub.user_id=uq.user_id
