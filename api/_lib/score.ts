@@ -55,6 +55,8 @@ export async function recalculateUserScore(
         ),
         0
       )
+      + COALESCE((SELECT SUM(sl.amount) FROM score_ledger sl
+                  WHERE sl.user_id = u.telegram_id), 0)
     )
     WHERE u.telegram_id = ${telegramId}
     RETURNING score
