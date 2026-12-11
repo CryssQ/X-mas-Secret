@@ -12,15 +12,14 @@ const TreePlayer = lazy(() => import("../components/gift-animation/XGiftPlayer")
 
 function TreeArt() {
   const [reduced, setReduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const [failed, setFailed] = useState(false);
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReduced(media.matches);
     media.addEventListener?.("change", update);
     return () => media.removeEventListener?.("change", update);
   }, []);
-  if (import.meta.env.DEV && !failed) return <div className="home-tree-art xga"><img src="/asset-review/telegram/static/tree.webp" alt="" onError={() => setFailed(true)}/>{!reduced && <Suspense fallback={null}><TreePlayer path="/asset-review/telegram/emoji/tree.json"/></Suspense>}</div>;
-  return <svg viewBox="0 0 100 100" className="home-tree-art" aria-hidden="true"><path d="M50 12 28 43H38L19 67H31L10 88H90L69 67H81L62 43H72Z" fill="#294337" stroke="#64816c"/><path d="M50 2 53 8 60 9 55 14 56 21 50 18 44 21 45 14 40 9 47 8Z" fill="#d4b87a"/><path d="M46 88h8v9h-8z" fill="#68543c"/></svg>;
+  if (import.meta.env.DEV) return <div className="home-tree-art xga"><img src="/asset-review/telegram/static/tree.webp" alt=""/>{!reduced && <Suspense fallback={null}><TreePlayer path="/asset-review/telegram/emoji/tree.json"/></Suspense>}</div>;
+  return <img className="home-tree-art" src="/assets/illustrations/christmas-tree.svg" alt=""/>;
 }
 
 type HomePageProps = {

@@ -178,19 +178,14 @@ export default function XDailyGift({ active = true }: { active?: boolean }) {
 
       {/* Gift / Ornament image */}
       <div className={`xdg-art${reward ? " xdg-art-reward" : ""}${busy ? " xdg-art-busy" : ""}`}>
-        <XGiftAnimation
-          key={reward?.id ?? 'daily-gift'}
-          imagePath={reward ? reward.imagePath : '/assets/gifts/daily-secret.webp'}
-          title={reward ? reward.title : 'Christmas gift'}
-          play={active}
-        />
+        {reward ? <XGiftAnimation key={reward.id} imagePath={reward.imagePath} title={reward.title} play={active}/> : <img className={active ? 'xdg-present xdg-present-active' : 'xdg-present'} src="/assets/gifts/daily-secret.webp" alt="Christmas gift"/>}
       </div>
 
       {/* Title */}
       <h2>
         {reward
           ? reward.title
-          : 'A little Christmas magic.'}
+          : 'Your daily gift'}
       </h2>
 
       {/* Description */}
@@ -211,7 +206,9 @@ export default function XDailyGift({ active = true }: { active?: boolean }) {
       )}
 
       {/* Claim button / Cooldown */}
-      {!reward && (
+      {!reward && data && seconds > 0 && !busy ? (
+        <div className="xdg-cooldown"><span>Next gift in</span><strong>{timer}</strong></div>
+      ) : !reward && (
         <button
           className="xdg-button"
           disabled={

@@ -21,3 +21,5 @@
 
 .home-tree-art.xga{width:82px;height:82px;flex:none}.home-gift-sheet .xdg{gap:18px;padding:4px 0 12px}.home-gift-sheet .xdg-header{display:none}
 @media(max-width:360px){.home-tree-art.xga{width:64px;height:64px}}
+
+.home-tree-art{object-fit:contain}.home-gift-sheet .xdg{gap:12px;padding:0 0 4px}.home-page .x-sheet header button:focus:not(:focus-visible){outline:none;box-shadow:none}.home-page .x-sheet header button{border:0}.home-page .x-sheet header button:focus-visible{outline:2px solid var(--color-text-muted);outline-offset:2px;box-shadow:none}
