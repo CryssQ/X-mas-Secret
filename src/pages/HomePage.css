@@ -428,3 +428,13 @@
         transition: none;
     }
 }
+.home-tree { display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; padding:24px 20px; border-radius:20px; background:radial-gradient(ellipse at top,#223b2e,#171e1a 75%); }
+.home-tree-art { width:150px; max-width:100%; height:auto; }
+.home-tree-tag { color:#d4b87a; font-size:11px; letter-spacing:1px; padding:7px 12px; border-radius:20px; background:#29372e; }
+.home-tree h2 { margin:0; font-size:22px; }
+.home-tree p { margin:0; color:#b1b9b3; font-size:14px; line-height:1.5; }
+.home-collection { display:flex; align-items:center; gap:12px; width:100%; padding:14px; border:0; border-radius:16px; background:#171e1a; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.home-collection img { width:54px; height:54px; object-fit:contain; }
+.home-collection span { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+.home-collection small { color:#b1b9b3; font-size:13px; }
+.home-collection:focus-visible { outline:2px solid #d4b87a; }

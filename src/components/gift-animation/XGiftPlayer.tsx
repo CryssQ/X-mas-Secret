@@ -4,7 +4,7 @@ import type { AnimationItem } from 'lottie-web';
 export default function XGiftPlayer({ path }: { path: string }) {
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
-  const [status, setStatus] = useState('Starting');
+
   useEffect(() => {
     const controller = new AbortController();
     let disposed = false;
@@ -14,7 +14,7 @@ export default function XGiftPlayer({ path }: { path: string }) {
     let deadline = 0;
     let started = false;
     const report = (message: string) => {
-      if (!disposed) { setStatus(message); console.info('[Gift animation]', path, message); }
+      if (!disposed) { console.info('[Gift animation]', path, message); }
     };
     const clearTimers = () => { window.clearInterval(poll); window.clearTimeout(deadline); };
     const stop = (message: string) => {
@@ -73,8 +73,5 @@ export default function XGiftPlayer({ path }: { path: string }) {
       try { animation?.destroy(); } catch (error) { console.warn('[Gift animation] cleanup', error); }
     };
   }, [path]);
-  return <>
-    <div ref={host} className={`xga-player${ready ? ' xga-ready' : ''}`} aria-hidden="true" />
-    <small style={{position:'absolute',bottom:0,left:0,right:0,zIndex:2,background:'#111',color:'#fff',fontSize:10,overflowWrap:'anywhere',pointerEvents:'none'}}>{status}</small>
-  </>;
+  return <div ref={host} className={`xga-player${ready ? ' xga-ready' : ''}`} aria-hidden="true" />;
 }

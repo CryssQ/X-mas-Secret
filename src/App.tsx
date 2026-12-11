@@ -427,6 +427,7 @@ function App() {
             score={user.score}
             referrals={user.referrals}
             achievements={unlockedAchievements}
+            onOpenCollection={() => setTab("collection")}
             onOpenProfile={() =>
               setTab("profile")
             }

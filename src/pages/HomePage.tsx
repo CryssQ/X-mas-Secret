@@ -17,6 +17,7 @@ type HomePageProps = {
   referrals: number;
   achievements: number;
   onOpenProfile: () => void;
+  onOpenCollection: () => void;
 };
 
 type ActivityItem = {
@@ -26,7 +27,7 @@ type ActivityItem = {
 };
 
 const SEASON_START = new Date(
-  "2026-12-11T00:00:00+02:00"
+  "2026-12-25T00:00:00+02:00"
 ).getTime();
 
 function getCountdown() {
@@ -108,12 +109,12 @@ const SeasonCard = memo(function SeasonCard() {
         {/* Season description */}
 
         <div className="home-season-copy">
-          <h2>The season of secrets.</h2>
+          <h2>The beginning of a Christmas legacy.</h2>
 
           <p>
             {countdown.started
-              ? "Your journey has begun."
-              : "A new chapter begins December 11."}
+              ? "Christmas Day is here."
+              : "Christmas release · December 25"}
           </p>
         </div>
 
@@ -126,7 +127,7 @@ const SeasonCard = memo(function SeasonCard() {
               size={16}
             />
 
-            <span>Pre-season is open</span>
+            <span>Christmas Day</span>
           </div>
         ) : (
           <div className="home-timer">
@@ -156,6 +157,7 @@ export default function HomePage({
   referrals,
   achievements,
   onOpenProfile,
+  onOpenCollection,
 }: HomePageProps) {
   // Current date
 
@@ -210,6 +212,21 @@ export default function HomePage({
 
       <SeasonCard />
       <XDailyGift />
+      <section className="home-tree">
+        <svg viewBox="0 0 200 160" className="home-tree-art" aria-hidden="true">
+          <path d="M100 12 59 66H76L39 105H69L22 135H178L131 105H161L124 66H141Z" fill="#294337" stroke="#4b6555" />
+          <rect x="91" y="135" width="18" height="15" rx="2" fill="#68543c" />
+          <path d="M100 1 104 9 113 10 106 16 108 24 100 20 92 24 94 16 87 10 96 9Z" fill="#d4b87a" />
+        </svg>
+        <span className="home-tree-tag">COMING AT RELEASE</span>
+        <h2>Your Christmas Tree</h2>
+        <p>Collect ornaments during the Pre-Season. Decorate your tree when the feature launches.</p>
+      </section>
+      <button type="button" className="home-collection" onClick={onOpenCollection}>
+        <img src="/assets/ornaments/genesis/xmas-stocking.webp" alt="" loading="lazy" />
+        <span><strong>Genesis Collection</strong><small>Explore your ornaments</small></span>
+        <XIcon name="chevron" size={16} />
+      </button>
 
       {/* User activity */}
 
@@ -275,7 +292,7 @@ export default function HomePage({
             </h3>
 
             <p>
-              The first chapter is almost here.
+              The Pre-Season collection is open.
             </p>
           </div>
         </article>
