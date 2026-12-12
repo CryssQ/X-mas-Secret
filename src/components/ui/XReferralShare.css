@@ -1,1 +1,13 @@
 .x-referral-share{display:grid;gap:12px;min-width:0}.x-referral-share>img{display:block;width:100%;height:auto;max-height:38dvh;aspect-ratio:16/9;object-fit:contain;background:var(--color-surface);border-radius:14px}.x-referral-actions{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px}.x-referral-actions button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;width:100%;margin:0;padding:8px;font-size:15px}.x-referral-share>p{margin:0;text-align:center;font-size:13px;color:var(--color-text-secondary)}
+
+/* Keep the invitation compact, with the same spacing and colors as Profile. */
+.x-referral-share{gap:16px}
+.x-referral-intro{text-align:center;display:grid;gap:4px}
+.x-referral-intro h3{margin:0;font-size:18px;font-weight:600;line-height:1.3;color:var(--color-gold-light)}
+.x-referral-intro p{margin:0;font-size:13px;line-height:1.45;color:var(--color-text-secondary)}
+.x-sheet-compact .x-sheet-body:has(> .x-referral-share){padding-bottom:calc(16px + max(var(--safe-bottom,0px),env(safe-area-inset-bottom,0px)));}
+.x-referral-action-icon,.x-referral-confirmed{display:inline-flex;align-items:center;justify-content:center;flex:none}
+.x-referral-confirmed{animation:x-referral-check .28s ease-out both}
+@keyframes x-referral-check{0%{opacity:0;transform:scale(.65)}65%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+.x-referral-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.x-referral-confirmed{animation:none}}
