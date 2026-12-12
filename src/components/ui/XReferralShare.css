@@ -1,5 +1,1 @@
-.x-referral-share{display:flex;flex-direction:column;gap:12px;text-align:center;min-width:0}
-.x-referral-share>img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#192820;border-radius:14px}
-.x-referral-share>h3{font-size:20px;margin:4px 0 0;color:var(--color-text)}
-.x-referral-share>p{font-size:14px;line-height:1.5;margin:0;color:var(--color-text-secondary)}
-.x-referral-share>button{min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.x-referral-share{display:grid;gap:12px;min-width:0}.x-referral-share>img{display:block;width:100%;height:auto;max-height:38dvh;aspect-ratio:16/9;object-fit:contain;background:var(--color-surface);border-radius:14px}.x-referral-actions{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px}.x-referral-actions button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;width:100%;margin:0;padding:8px;font-size:15px}.x-referral-share>p{margin:0;text-align:center;font-size:13px;color:var(--color-text-secondary)}

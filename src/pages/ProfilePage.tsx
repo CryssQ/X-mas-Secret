@@ -32,7 +32,7 @@ type ProfilePageProps = {
   progress: number;
   referralLink: string;
   achievements: Achievement[];
-  onCopyReferral: () => void;
+  onCopyReferral: () => Promise<void>;
   globalRank: number | null;
   settingsBusy: boolean;
   settingsError: string;
@@ -184,7 +184,7 @@ export default function ProfilePage({
         <button className="xp-row" onClick={() => openSheet("quests")}><span className="xp-row-icon"><XIcon name="quests" size={22} strokeWidth={1.5}/></span><span className="xp-row-label">Quests</span><XIcon name="chevron" size={16}/></button>
         <button className="xp-row" onClick={() => openSheet("privacy")}><span className="xp-row-icon"><XIcon name="shield" size={22} strokeWidth={1.5}/></span><span className="xp-row-label">Privacy</span><span className="xp-row-value">{user.isPublic ? "Public" : "Private"}</span><XIcon name="chevron" size={16}/></button>
       </div>
-      <XSheet open={sheet === "account"} onClose={closeSheet} title="Account information">{sheet === "account" && <div className="xp-sheet-stack"><div className="xp-group"><ProfileRow icon="identity" label="Secret ID" value={user.secretId}/></div><XRedeemCode/></div>}</XSheet>
+      <XSheet open={sheet === "account"} onClose={closeSheet} compact title="Account information">{sheet === "account" && <div className="xp-sheet-stack"><div className="xp-group"><ProfileRow icon="identity" label="Secret ID" value={user.secretId}/></div><XRedeemCode/></div>}</XSheet>
       <XSheet open={sheet === "quests"} onClose={closeSheet} title="Quests" headerAction={<button type="button" className="xq-history-button" aria-label="Reward history" aria-pressed={questHistory} onClick={()=>setQuestHistory(v=>!v)}><XIcon name="history" size={22}/></button>}>{sheet === "quests" && <XQuests onNavigate={target=>{setSheet(null);onQuestNavigate(target);}} onScoreChange={onScoreChange} historyOpen={questHistory} onHistoryChange={setQuestHistory}/>}</XSheet>
       <XSheet open={sheet === "achievements"} onClose={closeSheet} title={activeAchievement?.name ?? "Achievements"}>
       {sheet === "achievements" && !activeAchievement && <div className="xp-sheet-stack">
@@ -291,7 +291,7 @@ export default function ProfilePage({
         <button type="button" className="xp-secondary-button" onClick={() => {haptic("selection");setActiveAchievement(null);}}>All achievements</button>
       </div>}
       </XSheet>
-      <XSheet open={sheet === "invite"} onClose={closeSheet} title="Invite friends">{sheet === "invite" && <XReferralShare link={referralLink} onCopy={onCopyReferral}/>}</XSheet>
+      <XSheet open={sheet === "invite"} onClose={closeSheet} compact title="Invite friends">{sheet === "invite" && <XReferralShare link={referralLink} onCopy={onCopyReferral}/>}</XSheet>
       <XSheet open={sheet === "privacy"} onClose={closeSheet} title="Privacy">{sheet === "privacy" && <div className="xp-sheet-stack"><div className="xp-group"><div className="xp-row"><div className="xp-row-icon"><XIcon name="shield" size={18}/></div><div className="xp-privacy-info"><span>Profile visibility</span><small>{user.isPublic ? "Public profile" : "Hidden from ranking"}</small></div><XSwitch checked={user.isPublic} disabled={settingsBusy} aria-label="Public profile" onChange={isPublic => {haptic("selection");void onSaveSettings({isPublic});}}/></div></div><p className="xp-settings-note">Public profiles display your first name, avatar, active achievement, score and referral count in rankings. Only enable this if you want others to see them.</p>{settingsBusy && <XLoading label="Saving settings…"/>}{settingsError && <p role="alert" className="xp-settings-error">{settingsError}</p>}</div>}</XSheet>
     </section>
   );

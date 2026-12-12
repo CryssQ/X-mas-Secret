@@ -2,9 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { XIcon } from '../icons';
 import { haptic } from '../../hooks/useHaptic';
 import './XReferralShare.css';
-export default function XReferralShare({link,onCopy}:{link:string;onCopy:()=>void}) {
+export default function XReferralShare({link,onCopy}:{link:string;onCopy:()=>Promise<void>}) {
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
+  const [copied,setCopied]=useState(false);
+  const copyTimer=useRef<number|undefined>(undefined);
+  useEffect(()=>()=>window.clearTimeout(copyTimer.current),[]);
+  async function copy(){try{await onCopy();if(!mounted.current)return;setCopied(true);setMessage('');haptic('success');window.clearTimeout(copyTimer.current);copyTimer.current=window.setTimeout(()=>setCopied(false),1800);}catch{if(mounted.current){setMessage('Could not copy link. Try again.');haptic('error');}}}
   const pending=useRef(false);
   const mounted=useRef(true);
   const controller=useRef<AbortController|null>(null);
@@ -27,10 +31,10 @@ export default function XReferralShare({link,onCopy}:{link:string;onCopy:()=>voi
   }
   return <div className="x-referral-share">
     <img src="/assets/referral/invitation-telegram.jpg" width={1280} height={720} alt="Xmas Secret invitation"/>
-    <h3>Share the Christmas magic</h3><p>Discover hidden secrets, collect festive ornaments and create your own Christmas identity.</p>
-    <button type="button" className="xp-primary-button" disabled={busy} onClick={()=>void share()}><XIcon name="share" size={18}/>{busy?'Preparing invitation…':'Share invitation'}</button>
-    <button type="button" className="xp-secondary-button" onClick={()=>{haptic('tap');onCopy();}}><XIcon name="copy" size={18}/>Copy link</button>
-    <div className="xp-referral-link" title={link}>{link}</div>
+    <div className="x-referral-actions">
+    <button type="button" className="xp-primary-button" disabled={busy} onClick={()=>void share()}><XIcon name="share" size={20}/>{busy?'Preparing…':'Share invitation'}</button>
+    <button type="button" className="xp-secondary-button" disabled={!link} aria-label={copied?'Link copied':'Copy link'} title={copied?'Link copied':'Copy link'} onClick={()=>void copy()}><XIcon name={copied?'check':'copy'} size={22}/></button>
+    </div>
     {message&&<p role="status">{message}</p>}
   </div>;
 }

@@ -20,3 +20,10 @@ button.x-list-row {cursor:pointer;}
 
 .x-sheet-body > header h2 { min-width:0; overflow-wrap:anywhere; }
 .x-sheet { max-height:calc(100vh - var(--safe-top,0px)); max-height:calc(100dvh - var(--safe-top,0px)); }
+
+/* Content-sized sheets for short account and invitation actions only. */
+.x-sheet.x-sheet-compact{height:fit-content;min-height:0;max-height:calc(100dvh - var(--safe-top,0px));}
+.x-sheet-compact .x-sheet-body{padding-bottom:calc(16px + var(--safe-bottom,0px));}
+.x-sheet-compact .x-sheet-handle{margin-bottom:8px;}
+.x-sheet-compact .x-sheet-body>header{margin-bottom:12px;}
+.x-sheet-compact .xp-sheet-stack{gap:12px;}

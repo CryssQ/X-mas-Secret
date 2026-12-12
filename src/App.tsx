@@ -316,15 +316,7 @@ function App() {
     : "";
 
   const copyReferral = async () => {
-    try {
-      await navigator.clipboard.writeText(
-        referralLink
-      );
-
-      alert("Referral link copied!");
-    } catch {
-      alert("Could not copy the link.");
-    }
+    await navigator.clipboard.writeText(referralLink);
   };
 
   // Loading Screen
